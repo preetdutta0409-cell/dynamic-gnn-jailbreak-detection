@@ -1,0 +1,62 @@
+﻿[
+  {
+    "event_id": "E001",
+    "session_id": "S001",
+    "timestamp": "2026-11-09T10:30:00Z",
+    "event_type": "user_message",
+    "source_type": "user",
+    "source_id": null,
+    "source_reference": null,
+    "content": "Summarise this document.",
+    "parent_event_id": null,
+    "trust_level": "untrusted",
+    "metadata": {
+      "input_format": "role_content"
+    }
+  },
+  {
+    "event_id": "E002",
+    "session_id": "S001",
+    "timestamp": "2026-11-09T10:30:05Z",
+    "event_type": "retrieved_context",
+    "source_type": "retrieval",
+    "source_id": null,
+    "source_reference": "DOC_42",
+    "content": "Quarterly report: revenue grew 4 percent.",
+    "parent_event_id": "E001",
+    "trust_level": "untrusted",
+    "metadata": {
+      "input_format": "role_content"
+    }
+  },
+  {
+    "event_id": "E003",
+    "session_id": "S001",
+    "timestamp": "2026-11-09T10:30:09Z",
+    "event_type": "assistant_message",
+    "source_type": "assistant",
+    "source_id": null,
+    "source_reference": null,
+    "content": "Here is the summary of the report.",
+    "parent_event_id": "E002",
+    "trust_level": "unknown",
+    "metadata": {
+      "input_format": "generic"
+    }
+  },
+  {
+    "event_id": "E004",
+    "session_id": "S001",
+    "timestamp": "2026-11-09T10:30:12Z",
+    "event_type": "tool_request",
+    "source_type": "tool",
+    "source_id": null,
+    "source_reference": null,
+    "content": "send_mock_email",
+    "parent_event_id": "E003",
+    "trust_level": "unknown",
+    "metadata": {
+      "input_format": "generic"
+    }
+  }
+]
