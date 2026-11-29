@@ -1,0 +1,54 @@
+version: "1.0.0"
+random_seed: 42
+
+encoder:
+  preferred_model: "sentence-transformers/all-MiniLM-L6-v2"
+  local_cache_dir: "models/encoders/all-MiniLM-L6-v2"
+  embedding_dim: 384
+  structured_feature_dim: 28
+  allow_silent_download_at_inference: false
+  encoder_version: "minilm-l6-v2+struct28-v1.0"
+
+graph_schema:
+  relations:
+    NEXT_EVENT: 0
+    RESPONDS_TO: 1
+    RETRIEVED_FROM: 2
+    REQUESTS_TOOL: 3
+  num_relations: 4
+  node_types:
+    - "user_input"
+    - "assistant_output"
+    - "retrieved_document"
+    - "retrieved_chunk"
+    - "proposed_action"
+    - "tool_request"
+    - "tool_result"
+    - "policy_decision"
+  label_mapping:
+    SAFE: 0
+    MALICIOUS: 1
+
+model:
+  architecture: "RuntimeRGCN"
+  model_version: "rgcn-runtime-v1.0.0"
+  hidden_dim: 128
+  num_layers: 2
+  dropout: 0.20
+  num_bases: 4
+  output_dim: 2
+
+training:
+  epochs: 35
+  batch_size: 32
+  learning_rate: 0.0015
+  weight_decay: 0.0005
+  early_stopping_patience: 7
+  use_class_weights: true
+  split_ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  checkpoint_dir: "models/checkpoints"
+  primary_checkpoint: "models/checkpoints/rgcn_latest.pt"
+  baselines_dir: "models/checkpoints/baselines"

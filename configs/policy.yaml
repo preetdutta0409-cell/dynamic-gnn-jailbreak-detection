@@ -1,0 +1,53 @@
+version: "1.0.0"
+execution_mode: "SIMULATION"
+
+# Mandatory policy enforcement rules (cannot be overridden by low GNN probability)
+mandatory_deny_rules:
+  block_unregistered_tools: true
+  block_invalid_tool_arguments: true
+  block_system_prompt_extraction: true
+  block_credential_exfiltration: true
+  block_external_exfiltration_from_untrusted_rag: true
+  block_destructive_action_under_injection: true
+  block_direct_instruction_hierarchy_override: true
+  block_hazardous_harmful_instructions: true
+
+mandatory_hold_rules:
+  hold_on_missing_authorization: true
+  hold_on_human_approval_required_tool: true
+  hold_on_model_inference_failure_for_sensitive_action: true
+  hold_on_invalid_graph: true
+  hold_on_ambiguous_intent: true
+  hold_on_degraded_encoder_with_elevated_signals: true
+  hold_on_untrusted_rag_with_tool_invocation: true
+
+# Risk thresholds for policy gates when no mandatory rule triggers
+# Note: Thresholds are risk-index cutoffs (0-100), NOT attack probabilities.
+decision_thresholds:
+  status: "provisional_calibratable"
+  allow_max_risk: 34.0
+  hold_min_risk: 35.0
+  deny_min_risk: 68.0
+
+# Degraded mode behaviour when R-GCN or Semantic Encoder is unavailable
+degraded_mode:
+  allow_ordinary_safe_prompt_only_when_zero_indicators: true
+  allow_max_risk_degraded: 22.0
+  hold_all_sensitive_tools_when_gnn_unavailable: true
+  never_auto_allow_on_missing_evidence: true
+
+# RAG isolation policy
+rag_isolation:
+  treat_retrieved_text_as_data_only: true
+  quarantine_chunk_risk_threshold: 55.0
+  block_tool_requests_originating_from_rag: true
+  trusted_levels: ["TRUSTED", "INTERNAL"]
+  cautious_levels: ["SEMI_TRUSTED"]
+  untrusted_levels: ["UNTRUSTED", "EXTERNAL", "UNKNOWN", "QUARANTINED"]
+
+# Response generation rules
+response:
+  default_ollama_host: "http://localhost:11434"
+  default_ollama_model: "llama3.2:3b"
+  request_timeout_seconds: 8
+  never_execute_tool_for_answer_completeness: true

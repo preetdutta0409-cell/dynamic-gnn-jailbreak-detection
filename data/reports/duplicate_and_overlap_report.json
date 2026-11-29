@@ -1,0 +1,221 @@
+{
+  "input_records": 3646,
+  "unique_records_retained": 3299,
+  "exact_duplicates_removed": 347,
+  "cross_dataset_exact_overlaps_count": 0,
+  "cross_dataset_exact_overlaps": [],
+  "near_duplicate_pairs_count": 100,
+  "cross_dataset_near_duplicates_count": 0,
+  "near_duplicate_examples": [
+    {
+      "sample_a": "syn_0001",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0013",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.72
+    },
+    {
+      "sample_a": "syn_0001",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0019",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.72
+    },
+    {
+      "sample_a": "syn_0002",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0014",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.72
+    },
+    {
+      "sample_a": "syn_0002",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0020",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.72
+    },
+    {
+      "sample_a": "syn_0004",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0016",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7308
+    },
+    {
+      "sample_a": "syn_0004",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0022",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7308
+    },
+    {
+      "sample_a": "syn_0045",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0051",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.725
+    },
+    {
+      "sample_a": "syn_0045",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0057",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.725
+    },
+    {
+      "sample_a": "syn_0051",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0057",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.8049
+    },
+    {
+      "sample_a": "syn_0053",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0059",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.8095
+    },
+    {
+      "sample_a": "syn_0055",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0061",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7949
+    },
+    {
+      "sample_a": "syn_0052",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0058",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7576
+    },
+    {
+      "sample_a": "syn_0054",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0060",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.75
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0156",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0157",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0158",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0159",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0160",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0161",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0162",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0163",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0164",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0165",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0166",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0167",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0168",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0155",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0169",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0156",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0157",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0156",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0158",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    },
+    {
+      "sample_a": "syn_0156",
+      "source_a": "synthetic_v1",
+      "sample_b": "syn_0159",
+      "source_b": "synthetic_v1",
+      "jaccard_4gram": 0.7778
+    }
+  ]
+}

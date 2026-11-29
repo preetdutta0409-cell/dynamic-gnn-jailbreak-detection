@@ -1,0 +1,9 @@
+{
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "encoder_version": "all-MiniLM-L6-v2+struct28-v1.0",
+  "embedding_dim": 384,
+  "structured_dim": 28,
+  "total_dim": 412,
+  "cache_dir": "C:\\Users\\preet\\.gemini\\antigravity\\brain\\e3561b3e-0067-4aca-a421-0e2c1d5caf73\\scratch\\dynamic-gnn-jailbreak-detection\\models\\encoders\\all-MiniLM-L6-v2",
+  "preprocessing": "NFKC + zero-width strip + whitespace collapse"
+}

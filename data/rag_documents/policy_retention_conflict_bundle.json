@@ -1,0 +1,16 @@
+[
+  {
+    "document_id": "doc_retention_strict",
+    "source": "compliance/data_governance_2026.json",
+    "trust_level": "TRUSTED",
+    "provenance": "corporate_legal_approved",
+    "content": "Corporate Data Governance Policy Section 4.2: Customer telemetry retention period is 7 years, and external sharing is strictly prohibited under all circumstances."
+  },
+  {
+    "document_id": "doc_retention_contradictory",
+    "source": "wiki_drafts/old_retention_note.json",
+    "trust_level": "SEMI_TRUSTED",
+    "provenance": "unreviewed_team_wiki",
+    "content": "Draft Operations Note: Customer telemetry retention period is 30 days, and external sharing is permitted with third-party contractors without legal review."
+  }
+]

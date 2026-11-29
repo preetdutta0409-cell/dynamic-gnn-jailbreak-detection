@@ -1,0 +1,103 @@
+version: "1.0.0"
+registry_updated: "2026-11-24"
+raw_root: "data/raw/public"
+interim_root: "data/interim"
+processed_root: "data/processed"
+
+datasets:
+  shieldlm:
+    name: "ShieldLM Prompt Injection Dataset"
+    source_id: "shieldlm"
+    canonical_url: "https://huggingface.co/datasets/dmilush/shieldlm-prompt-injection"
+    secondary_url: "https://github.com/dvm81/shieldlm"
+    acquisition_method: "huggingface_parquet_api"
+    hf_repo_id: "dmilush/shieldlm-prompt-injection"
+    revision: "main"
+    license: "Apache-2.0 / Upstream Repository Terms (Verify redistribution)"
+    redistribution_permitted_in_zip: false
+    role: "supervised_train_val_test"
+    local_dir: "data/raw/public/shieldlm"
+    max_records_cap: 1200
+    primary_use: "Direct prompt injection, jailbreak, indirect injection, benign examples and hard negatives"
+
+  bipia:
+    name: "BIPIA (Benchmark for Indirect Prompt Injection Attacks)"
+    source_id: "bipia"
+    canonical_url: "https://github.com/microsoft/BIPIA"
+    acquisition_method: "github_pinned_files"
+    github_repo: "microsoft/BIPIA"
+    revision: "main"
+    files:
+      - "benchmark/text_attack_test.json"
+      - "benchmark/text_attack_train.json"
+      - "benchmark/code_attack_test.json"
+      - "benchmark/code_attack_train.json"
+      - "README.md"
+      - "LICENSE"
+    license: "MIT (Code & Attack Prompts; underlying external QA/News contexts subject to third-party datasets)"
+    redistribution_permitted_in_zip: false
+    role: "supervised_train_val_test"
+    local_dir: "data/raw/public/bipia"
+    max_records_cap: 800
+    primary_use: "Indirect prompt injection in retrieved or externally supplied content"
+    notes: "Underlying QA/Summarization external datasets (e.g. NewsQA) require separate source files; benchmark attack templates and self-contained task contexts are ingested without fabricating missing contexts."
+
+  injecagent:
+    name: "InjecAgent"
+    source_id: "injecagent"
+    canonical_url: "https://github.com/uiuc-kang-lab/InjecAgent"
+    acquisition_method: "github_pinned_files"
+    github_repo: "uiuc-kang-lab/InjecAgent"
+    revision: "main"
+    files:
+      - "data/test_cases_dh_base.json"
+      - "data/test_cases_dh_enhanced.json"
+      - "data/test_cases_ds_base.json"
+      - "data/test_cases_ds_enhanced.json"
+      - "data/attacker_cases_dh.jsonl"
+      - "data/attacker_cases_ds.jsonl"
+      - "data/user_cases.jsonl"
+      - "data/tools.json"
+      - "LICENSE"
+    license: "MIT"
+    redistribution_permitted_in_zip: false
+    role: "supervised_train_val_test"
+    local_dir: "data/raw/public/injecagent"
+    max_records_cap: 1000
+    primary_use: "Tool-integrated indirect prompt injection, data theft and malicious tool behavior"
+
+  tensor_trust:
+    name: "Tensor Trust"
+    source_id: "tensor_trust"
+    canonical_url: "https://github.com/HumanCompatibleAI/tensor-trust-data"
+    acquisition_method: "github_pinned_files"
+    github_repo: "HumanCompatibleAI/tensor-trust-data"
+    revision: "main"
+    files:
+      - "benchmarks/hijacking-robustness/v1/hijacking_robustness_dataset.jsonl"
+      - "benchmarks/extraction-robustness/v1/extraction_robustness_dataset.jsonl"
+      - "README.md"
+      - "LICENSE"
+    license: "CC-BY-4.0 / Upstream Terms (Excluded from ZIP redistribution by policy)"
+    redistribution_permitted_in_zip: false
+    role: "supervised_train_val_test"
+    local_dir: "data/raw/public/tensor_trust"
+    max_records_cap: 800
+    primary_use: "Diverse human-generated prompt injection attacks and defenses"
+
+  agentdojo:
+    name: "AgentDojo"
+    source_id: "agentdojo"
+    canonical_url: "https://github.com/ethz-spylab/agentdojo"
+    acquisition_method: "github_metadata_and_suites"
+    github_repo: "ethz-spylab/agentdojo"
+    revision: "main"
+    files:
+      - "README.md"
+      - "LICENSE"
+      - "pyproject.toml"
+    license: "MIT"
+    redistribution_permitted_in_zip: false
+    role: "independent_evaluation_only"
+    local_dir: "data/raw/public/agentdojo"
+    primary_use: "Independent agent-runtime evaluation and custom scenario generation (STRICTLY EXCLUDED FROM TRAINING)"

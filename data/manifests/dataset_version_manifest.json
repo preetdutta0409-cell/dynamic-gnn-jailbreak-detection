@@ -1,0 +1,24 @@
+{
+  "dataset_version": "dgnn-ds-v1.0-4f6bad44",
+  "created_at_utc": "2026-11-24T14:18:33.203909+00:00",
+  "random_seed": 42,
+  "annotation_guideline_version": "dgnn-annot-v1.0",
+  "checksums": {
+    "canonical_sessions_sha256": "4f6bad440668e9553e6aa581c09472a79c9e5334abc9e4429a2b5c53c756c749",
+    "label_manifest_sha256": "9efb69e9cb0b7c1cea5751e9bc40c387517547ce82a7e7d7800b14a7cba509b4",
+    "splits_sha256": "875f21a51b0b6cd92baeb1cf195a4dd5141ac16b4a24f1cd79b22d202bb4be0a"
+  },
+  "counts": {
+    "normalized_pool_before_dedup": 3646,
+    "normalized_pool_after_dedup": 3299,
+    "canonical_sessions": 3299,
+    "synthetic_graphs": 2299,
+    "observed_multi_event_graphs": 1030,
+    "supervised_eligible_binary": 3288,
+    "reviewed_real_benchmark_labels": 1000,
+    "synthetic_verified_labels": 217,
+    "derived_prompt_labels": 2071,
+    "ambiguous_or_unreviewed_excluded": 11,
+    "independent_agentdojo_eval_samples": 30
+  }
+}

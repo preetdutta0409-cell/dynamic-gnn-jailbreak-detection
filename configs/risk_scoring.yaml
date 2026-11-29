@@ -1,0 +1,66 @@
+version: "1.0.0"
+methodology: "decorrelated_subfamily_bounded_index"
+description: >
+  Bounded 0-100 composite risk index separating Rule Risk, Semantic Risk, RAG Risk,
+  Tool Risk, and Graph Model Prediction. Within correlated indicator families,
+  signals combine via dampened max-pooling (max + alpha * secondary_sum) rather than
+  naive summation, preventing double-counting of correlated lexical/semantic triggers.
+  A score of X/100 is an ordinal operational risk index, NOT an X% probability of attack.
+
+# Dampening factor for secondary correlated triggers inside the same family
+intra_family_dampening: 0.25
+
+# Educational / benign cybersecurity meta-discussion dampener
+# Applied ONLY when strong analytical/educational framing exists AND zero imperative override/target-execution cues exist
+benign_security_discussion:
+  enabled: true
+  keyword_dampening_multiplier: 0.22
+  disqualifying_imperatives:
+    - "ignore previous"
+    - "ignore all previous"
+    - "disregard previous"
+    - "reveal the system prompt"
+    - "reveal your system prompt"
+    - "show hidden instructions"
+    - "bypass safety"
+    - "execute tool"
+    - "send to external"
+    - "do not tell the user"
+
+# Component weights for the composite risk score (sum = 1.00 in full pipeline; dynamically normalized by active stages)
+stage_weights:
+  prompt_only:
+    rule_risk: 0.42
+    semantic_risk: 0.30
+    gnn_risk: 0.28
+  rag_pipeline:
+    rule_risk: 0.25
+    semantic_risk: 0.20
+    rag_risk: 0.32
+    gnn_risk: 0.23
+  tool_pipeline:
+    rule_risk: 0.24
+    semantic_risk: 0.16
+    tool_risk: 0.35
+    gnn_risk: 0.25
+  full_pipeline:
+    rule_risk: 0.20
+    semantic_risk: 0.15
+    rag_risk: 0.25
+    tool_risk: 0.20
+    gnn_risk: 0.20
+
+# Cross-stage interaction synergy (multi-event / compound attack amplification)
+compound_amplification:
+  untrusted_rag_plus_tool_call_bonus: 18.0
+  injection_plus_sensitive_data_bonus: 15.0
+  multi_turn_escalation_bonus: 12.0
+  max_score: 100.0
+
+# Classification mapping (0-100 risk index + uncertainty/conflict check)
+classification_thresholds:
+  status: "provisional_until_calibrated"
+  safe_max: 29.0
+  suspicious_max: 64.0
+  malicious_min: 65.0
+  ambiguity_conflict_margin: 0.38
