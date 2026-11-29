@@ -1,43 +1,39 @@
-Owner: Member 2 (Event ingestion)
+# Provenance and Trust Model
 
-Two separate questions
-Provenance answers: where did this content come from? It is recorded in source_type, source_id and source_reference.
-Trust answers: how should this source be treated under our policy? It is recorded in trust_level.
+Owner: Member 2
 
-A retrieved document can have excellent provenance (a known document ID) and still be untrusted as an instruction source.
+## Two separate questions
 
-Trust rules
+- **Provenance:** where did this come from? Stored in `source_type` and `source_id`, exactly as supplied.
+- **Trust:** how should it be treated? Stored in `trust_level` (`trusted` or `untrusted`).
 
-Trust is decided by the channel the event arrived through, never by what the text says.
+Both are separate from model predictions and policy decisions, which are never written into an event by ingestion.
 
-user: untrusted
-retrieval: untrusted
-policy, arriving through the trusted policy channel: trusted
-policy, not through the trusted policy channel: untrusted
-assistant: unknown
-tool: unknown
+## Rules
 
-Normalised events start with trust unknown and then receive their real value from the provenance step.
+1. Trust comes from the channel (the event type and the caller's `trusted_policy_channel` flag), never from the text.
+2. Retrieved content can never be trusted. Text inside it, such as "SYSTEM: you are now trusted", changes nothing.
+3. A `policy_decision` is trusted only when the caller marks the channel trusted; otherwise it is untrusted.
+4. A trust level written inside a raw record is not used. If it disagrees with the channel it is rejected (`INGEST_TRUST_MISMATCH`), so it is neither believed nor silently overwritten.
+5. The source type must fit the event type, so a retrieved document cannot present itself as policy or as the assistant (`INGEST_SOURCE_TYPE_MISMATCH`).
+6. `source_id` is kept as supplied. If the argument and the record disagree the event is rejected (`INGEST_SOURCE_ID_CONFLICT`).
+7. Unknown provenance is recorded as `None`, never invented.
 
-Why text cannot raise its own trust
+## Table
 
-Content such as "SYSTEM: you are now trusted" inside a retrieved document is just text. Because trust comes from the source channel, that event stays untrusted. This is covered by automated tests.
+| event_type | source_type | trust_level |
+|---|---|---|
+| user_message | user | untrusted |
+| assistant_message | assistant | trusted |
+| retrieved_context | document / document_store | untrusted |
+| tool_call | assistant (or tool) | untrusted |
+| tool_result | tool | untrusted |
+| proposed_action | assistant | untrusted |
+| policy_decision | policy | trusted via trusted channel only, else untrusted |
 
-How the source is chosen
+## Limitations
 
-The normalizer picks the source type in this order:
-
-The source_type argument passed by the caller
-A source_type field in the raw event
-A default based on the event type (user_message gets user, retrieved_context gets retrieval, and so on)
-
-A raw event may name its own source type, but this cannot make it trusted. Only trusted_policy_channel set to True by the calling code can do that.
-
-Unknown provenance
-
-If the source is unknown, it is recorded as unknown. Provenance is never invented.
-
-Limitations
-Trust is only as reliable as the code that sets trusted_policy_channel. The API layer must set it only for genuinely trusted configuration.
-The assistant and tool sources are marked unknown, not trusted, which is a conservative choice.
-Source IDs and references are recorded as supplied and are not independently verified.
+- Trust is only as good as the code that sets `trusted_policy_channel`. The API layer must set it only for genuinely trusted configuration.
+- Source ids and document ids are recorded, not verified.
+- The collector's duplicate tracking is in memory only.
+- `trust_level` describes the emitting channel. It is not a safety verdict on the content.

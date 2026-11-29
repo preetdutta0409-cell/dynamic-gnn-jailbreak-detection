@@ -1,115 +1,167 @@
 import pytest
 
-from src.ingestion import event_collector
-from src.ingestion.event_collector import EventCollector, collect_event
-from src.ingestion.event_schema import InteractionEvent, TrustLevel
+from src.ingestion.event_collector import (
+    EventCollector,
+    collect_event,
+    reset_default_collector,
+)
+from src.ingestion.event_schema import EventValidationError
 
 
-@pytest.fixture(autouse=True)
-def reset_default_collector():
-    """collect_event() shares one collector, so clear its memory per test."""
-    event_collector._default_collector.seen_event_ids.clear()
-    yield
-    event_collector._default_collector.seen_event_ids.clear()
-
-
-def make_raw(event_id="E001", **changes):
-    raw = {
+def raw(event_id="E001", **changes):
+    body = {
         "event_id": event_id,
         "role": "user",
         "text": "Summarise this document.",
         "timestamp": "2026-11-09T10:30:00Z",
     }
-    raw.update(changes)
-    return raw
+    body.update(changes)
+    return body
 
 
-def test_valid_event_is_returned():
+def test_valid_event_is_returned_in_canonical_form():
+    event = EventCollector().collect(raw(), session_id="S001")
+    assert event["event_id"] == "E001"
+    assert event["session_id"] == "S001"
+    assert event["trust_level"] == "untrusted"
+
+
+def test_invalid_event_is_rejected_with_a_clear_code():
+    with pytest.raises(EventValidationError, match="INGEST_UNSUPPORTED_EVENT_TYPE"):
+        EventCollector().collect(raw(role="banana"), session_id="S001")
+
+
+def test_invalid_event_is_not_remembered():
     collector = EventCollector()
-    event = collector.collect(make_raw(), session_id="S001")
-    assert isinstance(event, InteractionEvent)
-    assert event.event_id == "E001"
-    assert event.session_id == "S001"
+    with pytest.raises(EventValidationError):
+        collector.collect(raw(role="banana"), session_id="S001")
+    assert len(collector) == 0
 
 
-def test_invalid_event_is_rejected():
+def test_identical_duplicate_is_rejected():
     collector = EventCollector()
-    with pytest.raises(ValueError):
-        collector.collect({"role": "banana", "text": "hi"}, session_id="S001")
+    collector.collect(raw(), session_id="S001")
+    with pytest.raises(EventValidationError, match="INGEST_DUPLICATE_EVENT_ID"):
+        collector.collect(raw(), session_id="S001")
 
 
-def test_duplicate_event_id_is_rejected():
+def test_conflicting_duplicate_content_is_rejected():
     collector = EventCollector()
-    collector.collect(make_raw("E001"), session_id="S001")
-    with pytest.raises(ValueError, match="Duplicate event ID"):
-        collector.collect(make_raw("E001"), session_id="S001")
+    collector.collect(raw(), session_id="S001")
+    with pytest.raises(EventValidationError, match="INGEST_CONFLICTING_DUPLICATE"):
+        collector.collect(raw(text="Different text"), session_id="S001")
 
 
-def test_different_event_ids_are_both_accepted():
+def test_duplicate_id_in_another_session_is_rejected():
     collector = EventCollector()
-    first = collector.collect(make_raw("E001"), session_id="S001")
-    second = collector.collect(make_raw("E002"), session_id="S001")
-    assert first.event_id == "E001"
-    assert second.event_id == "E002"
+    collector.collect(raw(), session_id="S001")
+    with pytest.raises(EventValidationError, match="INGEST_CONFLICTING_DUPLICATE"):
+        collector.collect(raw(), session_id="S002")
+
+
+def test_trust_level_change_on_a_duplicate_is_rejected():
+    collector = EventCollector()
+    policy = {"event_id": "P1", "role": "system", "text": "Follow policy.",
+              "timestamp": "2026-11-09T10:30:00Z"}
+    collector.collect(policy, session_id="S001")
+    with pytest.raises(EventValidationError, match="INGEST_CONFLICTING_DUPLICATE"):
+        collector.collect(policy, session_id="S001", trusted_policy_channel=True)
+
+
+def test_rejected_duplicate_does_not_change_the_stored_event():
+    collector = EventCollector()
+    collector.collect(raw(), session_id="S001")
+    with pytest.raises(EventValidationError):
+        collector.collect(raw(text="Different text"), session_id="S001")
+    assert collector.session_events("S001")[0]["content"] == "Summarise this document."
+
+
+def test_cross_session_parent_is_rejected():
+    collector = EventCollector()
+    collector.collect(raw("E1"), session_id="S001")
+    with pytest.raises(EventValidationError, match="INGEST_CROSS_SESSION_PARENT"):
+        collector.collect(raw("E2", parent_event_id="E1"), session_id="S002")
+
+
+def test_parent_that_has_not_arrived_yet_is_accepted():
+    event = EventCollector().collect(raw("E2", parent_event_id="E1"), session_id="S001")
+    assert event["parent_event_id"] == "E1"
+
+
+def test_missing_session_is_rejected():
+    with pytest.raises(EventValidationError, match="INGEST_MISSING_SESSION"):
+        EventCollector().collect(raw())
+
+
+def test_session_boundaries_are_kept():
+    collector = EventCollector()
+    collector.collect(raw("E1"), session_id="S001")
+    collector.collect(raw("E2"), session_id="S002")
+    assert [e["event_id"] for e in collector.session_events("S001")] == ["E1"]
+    assert [e["event_id"] for e in collector.session_events("S002")] == ["E2"]
+    assert collector.session_events("S999") == []
+
+
+def test_complete_session_check_finds_a_parent_that_never_arrived():
+    collector = EventCollector()
+    collector.collect(raw("E2", parent_event_id="E1"), session_id="S001")
+    with pytest.raises(EventValidationError, match="INGEST_UNKNOWN_PARENT"):
+        collector.validate_session("S001")
+
+
+def test_complete_session_check_passes_for_a_complete_session():
+    collector = EventCollector()
+    collector.collect(raw("E1"), session_id="S001")
+    collector.collect(raw("E2", parent_event_id="E1",
+                          timestamp="2026-11-09T10:30:05Z"), session_id="S001")
+    assert len(collector.validate_session("S001")) == 2
+
+
+def test_returned_event_is_a_copy():
+    collector = EventCollector()
+    event = collector.collect(raw(), session_id="S001")
+    event["content"] = "tampered"
+    assert collector.session_events("S001")[0]["content"] == "Summarise this document."
 
 
 def test_callback_receives_the_validated_event():
     received = []
     collector = EventCollector(on_event=received.append)
-    event = collector.collect(make_raw(), session_id="S001")
+    event = collector.collect(raw(), session_id="S001")
     assert received == [event]
-    assert isinstance(received[0], InteractionEvent)
 
 
-def test_callback_not_called_for_invalid_event():
+def test_callback_is_not_called_for_invalid_or_duplicate_events():
     received = []
     collector = EventCollector(on_event=received.append)
-    with pytest.raises(ValueError):
-        collector.collect({"role": "banana", "text": "hi"}, session_id="S001")
-    assert received == []
-
-
-def test_callback_not_called_for_duplicate():
-    received = []
-    collector = EventCollector(on_event=received.append)
-    collector.collect(make_raw("E001"), session_id="S001")
-    with pytest.raises(ValueError):
-        collector.collect(make_raw("E001"), session_id="S001")
+    with pytest.raises(EventValidationError):
+        collector.collect(raw(role="banana"), session_id="S001")
+    collector.collect(raw(), session_id="S001")
+    with pytest.raises(EventValidationError):
+        collector.collect(raw(), session_id="S001")
     assert len(received) == 1
 
 
-def test_rejected_event_is_not_remembered():
-    collector = EventCollector()
-    with pytest.raises(ValueError):
-        collector.collect({"role": "banana", "text": "hi"}, session_id="S001")
-    assert collector.seen_event_ids == set()
+def test_event_is_not_remembered_if_the_callback_fails():
+    def failing(_event):
+        raise RuntimeError("downstream failed")
+
+    collector = EventCollector(on_event=failing)
+    with pytest.raises(RuntimeError):
+        collector.collect(raw(), session_id="S001")
+    assert len(collector) == 0
 
 
 def test_each_collector_has_its_own_memory():
-    first = EventCollector()
-    second = EventCollector()
-    first.collect(make_raw("E001"), session_id="S001")
-    event = second.collect(make_raw("E001"), session_id="S001")
-    assert event.event_id == "E001"
+    EventCollector().collect(raw(), session_id="S001")
+    assert EventCollector().collect(raw(), session_id="S001")["event_id"] == "E001"
 
 
-def test_trusted_policy_channel_is_passed_through():
-    collector = EventCollector()
-    event = collector.collect(
-        {"event_id": "P001", "role": "system", "text": "Follow the policy."},
-        session_id="S001",
-        trusted_policy_channel=True,
-    )
-    assert event.trust_level == TrustLevel.TRUSTED
-
-
-def test_collect_event_wrapper_returns_event():
-    event = collect_event(make_raw("W001"), session_id="S001")
-    assert isinstance(event, InteractionEvent)
-    assert event.event_id == "W001"
-
-
-def test_collect_event_wrapper_rejects_duplicates():
-    collect_event(make_raw("W001"), session_id="S001")
-    with pytest.raises(ValueError, match="Duplicate event ID"):
-        collect_event(make_raw("W001"), session_id="S001")
+def test_module_level_collect_event_and_reset():
+    reset_default_collector()
+    assert collect_event(raw("W1"), session_id="S001")["event_id"] == "W1"
+    with pytest.raises(EventValidationError, match="INGEST_DUPLICATE_EVENT_ID"):
+        collect_event(raw("W1"), session_id="S001")
+    reset_default_collector()
+    assert collect_event(raw("W1"), session_id="S001")["event_id"] == "W1"
+    reset_default_collector()

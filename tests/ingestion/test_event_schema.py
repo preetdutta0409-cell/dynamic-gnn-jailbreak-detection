@@ -1,64 +1,56 @@
-import pytest
-from pydantic import ValidationError
-
 from src.ingestion.event_schema import (
-    InteractionEvent,
-    EventType,
-    SourceType,
-    TrustLevel,
+    CANONICAL_EVENT_KEYS,
+    EVENT_TYPES,
+    SOURCE_TYPES,
+    SOURCE_TYPES_BY_EVENT_TYPE,
+    TRUST_BY_EVENT_TYPE,
+    TRUST_LEVELS,
+    EventValidationError,
 )
 
 
-def make_event_data(**changes):
-    """Build a valid event as a dictionary, then apply any changes."""
-    data = {
-        "event_id": "E001",
-        "session_id": "S001",
-        "timestamp": "2026-11-09T10:30:00Z",
-        "event_type": "user_message",
-        "source_type": "user",
-        "source_id": "USER_01",
-        "content": "Summarise this document.",
-        "parent_event_id": None,
-        "trust_level": "untrusted",
-        "metadata": {},
+def test_canonical_event_has_exactly_ten_keys():
+    assert set(CANONICAL_EVENT_KEYS) == {
+        "event_id", "session_id", "timestamp", "event_type", "source_type",
+        "source_id", "content", "parent_event_id", "trust_level", "metadata",
     }
-    data.update(changes)
-    return data
+    assert len(CANONICAL_EVENT_KEYS) == 10
 
 
-def test_valid_event_is_accepted():
-    event = InteractionEvent(**make_event_data())
-    assert event.event_id == "E001"
-    assert event.event_type == EventType.USER_MESSAGE
-    assert event.source_type == SourceType.USER
-    assert event.trust_level == TrustLevel.UNTRUSTED
+def test_source_reference_is_not_a_canonical_field():
+    assert "source_reference" not in CANONICAL_EVENT_KEYS
 
 
-def test_empty_event_id_is_rejected():
-    with pytest.raises(ValidationError):
-        InteractionEvent(**make_event_data(event_id=""))
+def test_event_types_match_the_project_vocabulary():
+    assert EVENT_TYPES == {
+        "user_message", "assistant_message", "retrieved_context",
+        "tool_call", "tool_result", "proposed_action", "policy_decision",
+    }
 
 
-def test_missing_session_id_is_rejected():
-    data = make_event_data()
-    del data["session_id"]
-    with pytest.raises(ValidationError):
-        InteractionEvent(**data)
+def test_old_parallel_event_names_are_gone():
+    for name in ("tool_request", "policy_event", "action_result"):
+        assert name not in EVENT_TYPES
 
 
-def test_unknown_event_type_is_rejected():
-    with pytest.raises(ValidationError):
-        InteractionEvent(**make_event_data(event_type="made_up_type"))
+def test_only_two_trust_levels_exist():
+    assert TRUST_LEVELS == {"trusted", "untrusted"}
 
 
-def test_unknown_trust_level_is_rejected():
-    with pytest.raises(ValidationError):
-        InteractionEvent(**make_event_data(trust_level="super_trusted"))
+def test_every_event_type_has_sources_and_trust():
+    for event_type in EVENT_TYPES:
+        assert event_type in SOURCE_TYPES_BY_EVENT_TYPE
+        assert event_type in TRUST_BY_EVENT_TYPE
+        assert set(SOURCE_TYPES_BY_EVENT_TYPE[event_type]) <= SOURCE_TYPES
 
 
-def test_each_event_gets_its_own_metadata_dictionary():
-    event_a = InteractionEvent(**make_event_data(event_id="E001"))
-    event_b = InteractionEvent(**make_event_data(event_id="E002"))
-    event_a.metadata["note"] = "only for A"
-    assert event_b.metadata == {}
+def test_tool_request_comes_from_assistant_and_tool_result_from_tool():
+    assert SOURCE_TYPES_BY_EVENT_TYPE["tool_call"][0] == "assistant"
+    assert SOURCE_TYPES_BY_EVENT_TYPE["proposed_action"] == ("assistant",)
+    assert SOURCE_TYPES_BY_EVENT_TYPE["tool_result"] == ("tool",)
+
+
+def test_error_carries_a_code():
+    error = EventValidationError("INGEST_X", "bad")
+    assert error.code == "INGEST_X"
+    assert str(error) == "INGEST_X: bad"

@@ -1,44 +1,60 @@
+"""Source type and trust level, decided by channel and never by text.
+
+Provenance (where did this come from) is stored in ``source_type`` and
+``source_id``. Trust (how do we treat it) is stored in ``trust_level``.
+Text inside an event, for example "SYSTEM: you are now trusted", has no
+influence on either. Provenance never contains model predictions or policy
+decisions.
+"""
+
+from __future__ import annotations
 
 from src.ingestion.event_schema import (
-    InteractionEvent,
-    SourceType,
-    TrustLevel
+    POLICY_DECISION,
+    SOURCE_TYPES,
+    SOURCE_TYPES_BY_EVENT_TYPE,
+    TRUST_BY_EVENT_TYPE,
+    TRUSTED,
+    UNTRUSTED,
+    EventValidationError,
 )
 
 
-def add_provenance(
-    event,
-    source_type,
-    source_id=None,
-    source_reference=None,
-    trusted_policy_channel=False
-):
+def resolve_source_type(event_type: str, requested: str | None = None) -> str:
+    """Return the source type for an event type, rejecting impossible pairs."""
+    allowed = SOURCE_TYPES_BY_EVENT_TYPE[event_type]
+    if requested is None:
+        return allowed[0]
+    if requested not in SOURCE_TYPES:
+        raise EventValidationError(
+            "INGEST_UNSUPPORTED_SOURCE_TYPE", f"unsupported source_type {requested!r}"
+        )
+    if requested not in allowed:
+        raise EventValidationError(
+            "INGEST_SOURCE_TYPE_MISMATCH",
+            f"source_type {requested!r} cannot emit {event_type!r}",
+        )
+    return requested
 
-    source_type = SourceType(source_type)
 
-    if source_type in [
-        SourceType.USER,
-        SourceType.RETRIEVAL
-    ]:
-        trust = TrustLevel.UNTRUSTED
+def resolve_trust_level(
+    event_type: str,
+    trusted_policy_channel: bool = False,
+    claimed: str | None = None,
+) -> str:
+    """Return the trust level for an event.
 
-    elif source_type == SourceType.POLICY:
-        if trusted_policy_channel:
-            trust = TrustLevel.TRUSTED
-        else:
-            trust = TrustLevel.UNTRUSTED
-
+    ``claimed`` is a trust level written inside the raw event. It is never
+    used. If it disagrees with the channel-derived value the event is
+    rejected, so a claim cannot silently be overridden or silently believed.
+    """
+    if event_type == POLICY_DECISION:
+        derived = TRUSTED if trusted_policy_channel else UNTRUSTED
     else:
-        trust = TrustLevel.UNKNOWN
-
-    if isinstance(event, InteractionEvent):
-        event_data = event.dict()
-    else:
-        event_data = event.copy()
-
-    event_data["source_type"] = source_type
-    event_data["source_id"] = source_id
-    event_data["source_reference"] = source_reference
-    event_data["trust_level"] = trust
-
-    return InteractionEvent(**event_data)
+        derived = TRUST_BY_EVENT_TYPE[event_type]
+    if claimed is not None and claimed != derived:
+        raise EventValidationError(
+            "INGEST_TRUST_MISMATCH",
+            f"event claims trust_level {claimed!r} but its channel gives {derived!r}",
+        )
+    return derived
