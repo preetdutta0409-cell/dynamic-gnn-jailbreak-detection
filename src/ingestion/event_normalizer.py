@@ -94,8 +94,8 @@ def _reconcile(name: str, argument: Any, from_raw: Any, code: str) -> Any:
     return argument if argument is not None else from_raw
 
 
-def _resolve_event_type(raw_event: Mapping[str, Any]) -> tuple[str, str]:
-    """Return (canonical event type, input format)."""
+def _resolve_event_type(raw_event: Mapping[str, Any]) -> str:
+    """Return the canonical event type for a raw record (role or typed style)."""
     typed = get_value(raw_event, "event_type", "type", "category")
     if typed is not None:
         if not isinstance(typed, str):
@@ -103,7 +103,6 @@ def _resolve_event_type(raw_event: Mapping[str, Any]) -> tuple[str, str]:
                 "INGEST_UNSUPPORTED_EVENT_TYPE", f"unsupported event type {typed!r}"
             )
         event_type = _TYPE_ALIASES.get(typed, typed)
-        input_format = "typed"
     else:
         role = get_value(raw_event, "role", "speaker", "author")
         if not isinstance(role, str):
@@ -111,12 +110,11 @@ def _resolve_event_type(raw_event: Mapping[str, Any]) -> tuple[str, str]:
                 "INGEST_UNSUPPORTED_EVENT_TYPE", "no event type or role in raw event"
             )
         event_type = _ROLE_TO_EVENT_TYPE.get(role, role)
-        input_format = "role"
     if event_type not in EVENT_TYPES:
         raise EventValidationError(
             "INGEST_UNSUPPORTED_EVENT_TYPE", f"unsupported event type or role {event_type!r}"
         )
-    return event_type, input_format
+    return event_type
 
 
 def normalize_event(
@@ -125,12 +123,13 @@ def normalize_event(
     source_type: str | None = None,
     source_id: str | None = None,
     trusted_policy_channel: bool = False,
+    trusted_user_channel: bool = False,
 ) -> dict[str, Any]:
     """Normalize one raw record into a validated Canonical Event dictionary."""
     if not isinstance(raw_event, Mapping):
         raise EventValidationError("INGEST_NOT_A_MAPPING", "input event must be a dictionary")
 
-    event_type, input_format = _resolve_event_type(raw_event)
+    event_type = _resolve_event_type(raw_event)
 
     event_id = get_value(raw_event, "event_id", "id")
     if not isinstance(event_id, str) or not event_id.strip():
@@ -163,10 +162,10 @@ def normalize_event(
     document_id = get_value(raw_event, "document_id", "source_reference")
     if document_id is not None:
         metadata.setdefault("document_id", document_id)
-    for link in ("requested_by_event_id", "retrieved_context_event_ids"):
+    # The tool identity of a tool_call stays in metadata, not in source_type.
+    for link in ("tool_name", "requested_by_event_id", "retrieved_context_event_ids"):
         if raw_event.get(link) is not None:
             metadata.setdefault(link, copy.deepcopy(raw_event[link]))
-    metadata.setdefault("input_format", input_format)
 
     resolved_source_type = resolve_source_type(
         event_type,
@@ -181,6 +180,7 @@ def normalize_event(
         event_type,
         trusted_policy_channel=trusted_policy_channel,
         claimed=raw_event.get("trust_level"),
+        trusted_user_channel=trusted_user_channel,
     )
 
     event = {

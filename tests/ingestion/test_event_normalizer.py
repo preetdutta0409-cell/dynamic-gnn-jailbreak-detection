@@ -78,11 +78,8 @@ def test_typed_format_gives_the_same_canonical_event():
     }
     from_role = normalize_event(raw_user(), session_id="S001")
     from_type = normalize_event(typed, session_id="S001")
-    for key in CANONICAL_EVENT_KEYS:
-        if key != "metadata":
-            assert from_role[key] == from_type[key]
-    assert from_role["metadata"]["input_format"] == "role"
-    assert from_type["metadata"]["input_format"] == "typed"
+    assert from_role == from_type
+    assert from_role["metadata"] == {}
 
 
 # ---------- event types and sources ----------
@@ -221,9 +218,13 @@ def test_graph_link_fields_are_kept_in_metadata():
 
 
 def test_existing_metadata_is_not_overwritten():
-    raw = raw_user(metadata={"input_format": "custom", "channel": "web"})
+    raw = raw_user(metadata={"tool_name": "custom", "channel": "web"}, tool_name="other")
     metadata = normalize_event(raw, session_id="S1")["metadata"]
-    assert metadata == {"input_format": "custom", "channel": "web"}
+    assert metadata == {"tool_name": "custom", "channel": "web"}
+
+
+def test_normalization_adds_nothing_to_metadata():
+    assert normalize_event(raw_user(), session_id="S1")["metadata"] == {}
 
 
 def test_non_string_content_is_rejected():
@@ -252,3 +253,94 @@ def test_output_does_not_share_metadata_with_the_input():
     event = normalize_event(raw, session_id="S1")
     event["metadata"]["channel"] = "changed"
     assert raw["metadata"]["channel"] == "web"
+
+
+# ---------- blank values, argument/record conflicts, no mutation ----------
+
+def test_blank_event_id_is_rejected():
+    with pytest.raises(EventValidationError, match="INGEST_MISSING_FIELD"):
+        normalize_event(raw_user(event_id="   "), session_id="S1")
+
+
+def test_blank_session_id_is_rejected():
+    with pytest.raises(EventValidationError, match="INGEST_INVALID_FIELD"):
+        normalize_event(raw_user(), session_id="   ")
+
+
+def test_blank_source_id_is_rejected_and_missing_stays_none():
+    with pytest.raises(EventValidationError, match="INGEST_INVALID_FIELD"):
+        normalize_event(raw_user(source_id="  "), session_id="S1")
+    assert normalize_event(raw_user(), session_id="S1")["source_id"] is None
+
+
+def test_source_type_argument_conflicting_with_the_record_is_rejected():
+    with pytest.raises(EventValidationError, match="INGEST_SOURCE_TYPE_MISMATCH"):
+        normalize_event(raw_user(source_type="user"), session_id="S1", source_type="assistant")
+
+
+def test_non_utc_input_is_converted_but_naive_input_is_not_guessed():
+    event = normalize_event(raw_user(timestamp="2026-11-09T16:00:00+05:30"), session_id="S1")
+    assert event["timestamp"] == "2026-11-09T10:30:00+00:00"
+    with pytest.raises(EventValidationError, match="INGEST_INVALID_TIMESTAMP"):
+        normalize_event(raw_user(timestamp="2026-11-09T10:30:00"), session_id="S1")
+
+
+# ---------- trust: the trusted user channel ----------
+
+def test_user_message_is_untrusted_by_default():
+    assert normalize_event(raw_user(), session_id="S1")["trust_level"] == "untrusted"
+
+
+def test_user_message_is_trusted_only_when_the_caller_names_the_channel():
+    event = normalize_event(raw_user(), session_id="S1", trusted_user_channel=True)
+    assert event["trust_level"] == "trusted"
+
+
+def test_raw_input_cannot_claim_trusted_for_a_user_message():
+    with pytest.raises(EventValidationError, match="INGEST_TRUST_MISMATCH"):
+        normalize_event(raw_user(trust_level="trusted"), session_id="S1")
+
+
+def test_user_channel_flag_never_promotes_other_event_types():
+    raw = {"event_id": "R1", "role": "retrieval", "text": "passage",
+           "timestamp": "2026-11-09T10:30:00Z"}
+    event = normalize_event(raw, session_id="S1", trusted_user_channel=True)
+    assert event["trust_level"] == "untrusted"
+    raw = {"event_id": "R2", "role": "retrieval", "text": "passage",
+           "timestamp": "2026-11-09T10:30:00Z", "trust_level": "trusted"}
+    with pytest.raises(EventValidationError, match="INGEST_TRUST_MISMATCH"):
+        normalize_event(raw, session_id="S1", trusted_user_channel=True)
+
+
+# ---------- tool_call / tool_result semantics ----------
+
+def test_tool_call_is_issued_by_the_assistant_and_keeps_the_tool_name():
+    raw = {"event_id": "T1", "type": "tool_call", "tool_name": "browser.open",
+           "timestamp": "2026-11-09T10:30:00Z", "source_id": "assistant-primary"}
+    event = normalize_event(raw, session_id="S1")
+    assert event["source_type"] == "assistant"
+    assert event["source_id"] == "assistant-primary"
+    assert event["metadata"]["tool_name"] == "browser.open"
+
+
+def test_tool_result_comes_from_the_tool():
+    raw = {"event_id": "T2", "role": "tool", "text": "page loaded", "source_id": "MOCK_BROWSER",
+           "timestamp": "2026-11-09T10:30:01Z", "parent_event_id": "T1"}
+    event = normalize_event(raw, session_id="S1")
+    assert event["source_type"] == "tool"
+    assert event["source_id"] == "MOCK_BROWSER"
+
+
+def test_legacy_tool_sourced_tool_call_is_accepted_only_while_the_flag_is_on():
+    from src.ingestion import event_schema
+
+    raw = {"event_id": "T3", "type": "tool_call", "source_type": "tool",
+           "source_id": "MOCK_BROWSER", "timestamp": "2026-11-09T10:30:00Z"}
+    assert event_schema.ALLOW_LEGACY_TOOL_CALL_SOURCE is True
+    assert normalize_event(raw, session_id="S1")["source_type"] == "tool"
+    event_schema.ALLOW_LEGACY_TOOL_CALL_SOURCE = False
+    try:
+        with pytest.raises(EventValidationError, match="INGEST_SOURCE_TYPE_MISMATCH"):
+            normalize_event(raw, session_id="S1")
+    finally:
+        event_schema.ALLOW_LEGACY_TOOL_CALL_SOURCE = True

@@ -78,14 +78,29 @@ SOURCE_TYPES_BY_EVENT_TYPE: Final[dict[str, tuple[str, ...]]] = {
     USER_MESSAGE: (SOURCE_USER,),
     ASSISTANT_MESSAGE: (SOURCE_ASSISTANT,),
     RETRIEVED_CONTEXT: (SOURCE_DOCUMENT, SOURCE_DOCUMENT_STORE),
-    # A tool request is proposed by the assistant. The tool is the source of the
-    # tool_result. "tool" is still accepted for tool_call because the pilot
-    # dataset uses it (see docs/event_schema.md, open questions).
-    TOOL_CALL: (SOURCE_ASSISTANT, SOURCE_TOOL),
+    # tool_call: the ASSISTANT issues the call; the tool identity lives in
+    # metadata.tool_name. tool_result: the TOOL is the source.
+    TOOL_CALL: (SOURCE_ASSISTANT,),
     TOOL_RESULT: (SOURCE_TOOL,),
     PROPOSED_ACTION: (SOURCE_ASSISTANT,),
     POLICY_DECISION: (SOURCE_POLICY,),
 }
+
+# TEMPORARY compatibility rule. The pilot dataset (data/raw/pilot_events.jsonl)
+# still contains tool_call events with source_type "tool". While this flag is
+# True those events are accepted. Remove it (set False, then delete) once the
+# dataset owner regenerates the pilot with assistant-sourced tool calls.
+ALLOW_LEGACY_TOOL_CALL_SOURCE: bool = True
+LEGACY_TOOL_CALL_SOURCE_TYPES: Final[tuple[str, ...]] = (SOURCE_TOOL,)
+
+
+def allowed_source_types(event_type: str) -> tuple[str, ...]:
+    """Source types allowed for an event type. The first is the default."""
+    allowed = SOURCE_TYPES_BY_EVENT_TYPE[event_type]
+    if event_type == TOOL_CALL and ALLOW_LEGACY_TOOL_CALL_SOURCE:
+        return allowed + LEGACY_TOOL_CALL_SOURCE_TYPES
+    return allowed
+
 
 # ---- trust levels: Phase 1 allows only these two ----
 TRUSTED: Final[str] = "trusted"

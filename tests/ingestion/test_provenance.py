@@ -15,7 +15,6 @@ def test_default_source_types():
 
 
 def test_requested_source_type_is_kept_when_allowed():
-    assert resolve_source_type("tool_call", "tool") == "tool"
     assert resolve_source_type("retrieved_context", "document_store") == "document_store"
 
 
@@ -31,6 +30,7 @@ def test_retrieved_content_cannot_claim_to_be_policy():
 
 def test_trust_follows_the_channel():
     assert resolve_trust_level("user_message") == "untrusted"
+    assert resolve_trust_level("user_message", trusted_user_channel=True) == "trusted"
     assert resolve_trust_level("retrieved_context") == "untrusted"
     assert resolve_trust_level("tool_result") == "untrusted"
     assert resolve_trust_level("proposed_action") == "untrusted"

@@ -12,17 +12,18 @@ from __future__ import annotations
 from src.ingestion.event_schema import (
     POLICY_DECISION,
     SOURCE_TYPES,
-    SOURCE_TYPES_BY_EVENT_TYPE,
     TRUST_BY_EVENT_TYPE,
     TRUSTED,
+    USER_MESSAGE,
     UNTRUSTED,
     EventValidationError,
+    allowed_source_types,
 )
 
 
 def resolve_source_type(event_type: str, requested: str | None = None) -> str:
     """Return the source type for an event type, rejecting impossible pairs."""
-    allowed = SOURCE_TYPES_BY_EVENT_TYPE[event_type]
+    allowed = allowed_source_types(event_type)
     if requested is None:
         return allowed[0]
     if requested not in SOURCE_TYPES:
@@ -41,6 +42,7 @@ def resolve_trust_level(
     event_type: str,
     trusted_policy_channel: bool = False,
     claimed: str | None = None,
+    trusted_user_channel: bool = False,
 ) -> str:
     """Return the trust level for an event.
 
@@ -50,6 +52,10 @@ def resolve_trust_level(
     """
     if event_type == POLICY_DECISION:
         derived = TRUSTED if trusted_policy_channel else UNTRUSTED
+    elif event_type == USER_MESSAGE:
+        # Untrusted unless the CALLER states that the message arrived through
+        # an authenticated first-party user channel. Raw input cannot do this.
+        derived = TRUSTED if trusted_user_channel else UNTRUSTED
     else:
         derived = TRUST_BY_EVENT_TYPE[event_type]
     if claimed is not None and claimed != derived:

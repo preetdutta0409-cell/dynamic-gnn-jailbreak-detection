@@ -21,7 +21,7 @@ from src.ingestion.event_schema import (
     MESSAGE_EVENT_TYPES,
     RETRIEVED_CONTEXT,
     SOURCE_TYPES,
-    SOURCE_TYPES_BY_EVENT_TYPE,
+    allowed_source_types,
     TRUST_LEVELS,
     TRUSTED,
     EventValidationError,
@@ -101,7 +101,7 @@ def validate_event(event: Any) -> dict[str, Any]:
         raise EventValidationError(
             "INGEST_UNSUPPORTED_SOURCE_TYPE", f"unsupported source_type {source_type!r}"
         )
-    if source_type not in SOURCE_TYPES_BY_EVENT_TYPE[event_type]:
+    if source_type not in allowed_source_types(event_type):
         raise EventValidationError(
             "INGEST_SOURCE_TYPE_MISMATCH",
             f"source_type {source_type!r} cannot emit {event_type!r}",

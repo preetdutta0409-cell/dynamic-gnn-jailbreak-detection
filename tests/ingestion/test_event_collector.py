@@ -165,3 +165,26 @@ def test_module_level_collect_event_and_reset():
     reset_default_collector()
     assert collect_event(raw("W1"), session_id="S001")["event_id"] == "W1"
     reset_default_collector()
+
+
+def test_collector_does_not_modify_the_raw_input():
+    import copy
+
+    body = raw(metadata={"channel": "web"})
+    snapshot = copy.deepcopy(body)
+    EventCollector().collect(body, session_id="S001")
+    assert body == snapshot
+
+
+def test_trusted_user_channel_reaches_the_collector_output():
+    collector = EventCollector()
+    assert collector.collect(raw("E1"), session_id="S1")["trust_level"] == "untrusted"
+    event = collector.collect(raw("E2"), session_id="S1", trusted_user_channel=True)
+    assert event["trust_level"] == "trusted"
+
+
+def test_trust_change_on_a_duplicate_user_message_is_rejected():
+    collector = EventCollector()
+    collector.collect(raw("E1"), session_id="S1")
+    with pytest.raises(EventValidationError, match="INGEST_CONFLICTING_DUPLICATE"):
+        collector.collect(raw("E1"), session_id="S1", trusted_user_channel=True)

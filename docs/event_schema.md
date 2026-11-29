@@ -1,6 +1,6 @@
 # Event Schema (ingestion)
 
-Owner: Member 2. Schema version: 1.0.0
+Owner: Member 2. Schema version: 1.0.0 (ingestion contract decisions: see "Decisions")
 
 **Source of truth:** `docs/graph_schema.md` and `tests/graph/test_fixtures.py`.
 Ingestion does not define a competing schema. `src/ingestion/event_schema.py`
@@ -35,23 +35,48 @@ The names `tool_request`, `policy_event` and `action_result` are **not** accepte
 
 | event_type | allowed source_type (first = default) | trust_level |
 |---|---|---|
-| user_message | user | untrusted |
+| user_message | user | untrusted; trusted only through the trusted user channel (below) |
 | assistant_message | assistant | trusted |
-| retrieved_context | document, document_store | untrusted (a trusted value is rejected) |
-| tool_call | assistant, tool | untrusted |
+| retrieved_context | document, document_store | untrusted. A trusted value is always rejected. |
+| tool_call | assistant (temporary: also tool, see below) | untrusted |
 | tool_result | tool | untrusted |
 | proposed_action | assistant | untrusted |
 | policy_decision | policy | trusted only through the trusted policy channel, otherwise untrusted |
 
-A tool request is proposed by the assistant, so its default source is `assistant`.
-The tool is the source of the `tool_result`.
+### Trust rule (final)
+
+Trust is derived from the event type and from two **explicit caller flags**, never from content and
+never from a `trust_level` written in the raw record.
+
+- `trusted_policy_channel=True` (set by trusted code only) makes a `policy_decision` trusted.
+- `trusted_user_channel=True` (set by trusted code only, meaning the message arrived through an
+  authenticated first-party user session) makes a `user_message` trusted. The default is untrusted.
+  The existing graph fixture (`tests/graph/test_fixtures.py`) marks its user messages trusted, so it
+  is only accepted by ingestion with this flag. A regression test covers both directions.
+- No flag can promote any other event type. Retrieved content is never trusted.
+- A raw `trust_level` that differs from the derived value is rejected (`INGEST_TRUST_MISMATCH`).
+  Ingestion never rewrites trust silently.
+
+### tool_call and tool_result (final)
+
+- `tool_call`: the **assistant** issues the call. `source_type` is `assistant`, `source_id` is the assistant
+  identity, and the tool identity is `metadata.tool_name`. `metadata.requested_by_event_id` links it to the
+  requesting assistant event (the graph builder reads this for `REQUESTS_TOOL`).
+- `tool_result`: the **tool** produced it. `source_type` is `tool`, `source_id` is the tool identity
+  (for example `MOCK_BROWSER`), and `parent_event_id` is the `tool_call`.
+- `proposed_action` is issued by the assistant and keeps its tool details in metadata.
+
+**Temporary compatibility rule:** the pilot dataset still has `tool_call` events with `source_type: "tool"`.
+While `ALLOW_LEGACY_TOOL_CALL_SOURCE` in `src/ingestion/event_schema.py` is `True` those are accepted.
+It is a pilot-data compatibility rule only. Remove it when the dataset owner regenerates the pilot.
+A test checks that setting the flag to `False` rejects them.
 
 ## Input formats accepted by the normalizer
 
-**Role style:** a `role` field: `user`, `assistant`, `tool` (tool_result), `retrieval`
+**Role style (format A):** a `role` field: `user`, `assistant`, `tool` (tool_result), `retrieval`
 (retrieved_context), `system` (policy_decision).
 
-**Typed style:** an `event_type`, `type` or `category` field holding a canonical event type, or
+**Typed style (format B):** an `event_type`, `type` or `category` field holding a canonical event type, or
 the short names `user`, `assistant`, `retrieval`, `tool`, `policy`.
 
 Alternative key names:
@@ -63,10 +88,9 @@ Alternative key names:
 - session: `session_id`, `conversation_id`, `task_id` (the same identifier, mapped directly)
 - event id: `event_id`, `id`
 
-Extra source details go into `metadata`: `document_id` (also read from `source_reference`),
-`requested_by_event_id` and `retrieved_context_event_ids` (used by the graph builder), and
-`input_format` (`role` or `typed`, only if the raw metadata does not already set it).
-Raw metadata keys are never overwritten.
+Extra source details go into `metadata`: `document_id` (also read from a top-level `source_reference`),
+`tool_name`, `requested_by_event_id` and `retrieved_context_event_ids`. Raw metadata keys are never
+overwritten, and normalization adds nothing else, so an already-canonical event passes through unchanged.
 
 ## Rules (all violations raise `EventValidationError` with a stable code)
 
@@ -99,8 +123,8 @@ belongs to another session (`INGEST_CROSS_SESSION_PARENT`). It does not modify e
 - The collector remembers event ids **in memory only**. They are lost when the process restarts. There is no persistent deduplication.
 - If the `on_event` callback raises, the event is not remembered and may be sent again.
 
-## Open questions for the schema owner
+## Decisions
 
-1. The pilot dataset marks `user_message` as `untrusted`; `tests/graph/test_fixtures.py` marks it `trusted`. Ingestion follows the dataset.
-2. The pilot dataset gives `tool_call` the source `tool`; the review asks for `assistant`. Both are accepted, `assistant` is the default.
-3. Retrieved context uses `document` in the dataset and `document_store` in the graph fixture. Both are accepted, `document` is the default.
+1. User messages are untrusted by default; the trusted user channel flag is the only way to trust them.
+2. Tool calls come from the assistant; tool results come from the tool. `tool` as a tool_call source is a temporary, flagged pilot-compatibility rule.
+3. Retrieved context accepts both `document` (pilot dataset, default) and `document_store` (graph fixture) because both exist in the frozen project data. Coordinate any unification with the schema/dataset owner.

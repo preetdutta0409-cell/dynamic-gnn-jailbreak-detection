@@ -37,6 +37,7 @@ class EventCollector:
         source_type: str | None = None,
         source_id: str | None = None,
         trusted_policy_channel: bool = False,
+        trusted_user_channel: bool = False,
     ) -> dict[str, Any]:
         """Normalize and validate ``raw_event``, then accept it or raise."""
         event = normalize_event(
@@ -45,6 +46,7 @@ class EventCollector:
             source_type=source_type,
             source_id=source_id,
             trusted_policy_channel=trusted_policy_channel,
+            trusted_user_channel=trusted_user_channel,
         )
         event_id = event["event_id"]
 
@@ -94,6 +96,7 @@ def collect_event(
     source_type: str | None = None,
     source_id: str | None = None,
     trusted_policy_channel: bool = False,
+    trusted_user_channel: bool = False,
 ) -> dict[str, Any]:
     """Collect through the shared module-level collector."""
     return _default_collector.collect(
@@ -102,6 +105,7 @@ def collect_event(
         source_type=source_type,
         source_id=source_id,
         trusted_policy_channel=trusted_policy_channel,
+        trusted_user_channel=trusted_user_channel,
     )
 
 
