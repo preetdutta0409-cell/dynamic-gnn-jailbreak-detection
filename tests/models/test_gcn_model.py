@@ -32,7 +32,7 @@ def sample_graph():
     )
 
     edge_type = torch.tensor(
-        [0, 0, 2, 4],
+        [0, 0, 2, 3],
         dtype=torch.long,
     )
 

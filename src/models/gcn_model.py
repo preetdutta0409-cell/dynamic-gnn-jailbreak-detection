@@ -1,9 +1,10 @@
+
 """
 gcn_model.py
 
 Purpose:
-Implement a two-layer Graph Convolutional Network (GCN)
-for node-level SAFE / MALICIOUS classification.
+Implement a two-layer Relational Graph Convolutional Network
+(R-GCN) for node-level SAFE / MALICIOUS classification.
 
 Graph input:
 A PyTorch Geometric Data object containing:
@@ -11,6 +12,12 @@ A PyTorch Geometric Data object containing:
     edge_index : graph connectivity
     edge_type  : relationship type for each edge
     node_ids   : original event IDs in node-row order
+
+Relationship mapping:
+    0 = NEXT_EVENT
+    1 = RESPONDS_TO
+    2 = RETRIEVED_FROM
+    3 = REQUESTS_TOOL
 
 Output:
 One pair of class logits for every graph node.
@@ -25,19 +32,31 @@ import torch.nn.functional as F
 
 from torch import nn
 from torch_geometric.data import Data
-from torch_geometric.nn import GCNConv
+from torch_geometric.nn import RGCNConv
 
 
 class GCN(nn.Module):
     """
-    Two-layer Graph Convolutional Network.
+    Two-layer Relational Graph Convolutional Network.
 
-    The model predicts a class for every node in the graph.
+    Unlike ordinary GCNConv, RGCNConv uses edge_type
+    to learn relationship-specific transformations.
+
+    The model predicts a class for every graph node.
     """
 
     SAFE = 0
     MALICIOUS = 1
     NUM_CLASSES = 2
+
+    EDGE_TYPE_MAPPING = {
+        "NEXT_EVENT": 0,
+        "RESPONDS_TO": 1,
+        "RETRIEVED_FROM": 2,
+        "REQUESTS_TOOL": 3,
+    }
+
+    NUM_RELATIONS = len(EDGE_TYPE_MAPPING)
 
     def __init__(
         self,
@@ -45,6 +64,7 @@ class GCN(nn.Module):
         hidden_dim: int,
         output_dim: int = 2,
         dropout: float = 0.3,
+        num_relations: int = 4,
     ):
         super().__init__()
 
@@ -62,29 +82,37 @@ class GCN(nn.Module):
         if not 0.0 <= dropout < 1.0:
             raise ValueError("dropout must be in the range [0, 1).")
 
+        if (
+            not isinstance(num_relations, int)
+            or isinstance(num_relations, bool)
+            or num_relations <= 0
+        ):
+            raise ValueError("num_relations must be a positive integer.")
+
         self.input_dim = input_dim
         self.hidden_dim = hidden_dim
         self.output_dim = output_dim
         self.dropout = dropout
+        self.num_relations = num_relations
 
-        # First graph convolution:
-        # Input node features -> hidden representations.
-        self.conv1 = GCNConv(
+        # First relational graph convolution:
+        # Each relationship type has its own learned transformation.
+        self.conv1 = RGCNConv(
             in_channels=input_dim,
             out_channels=hidden_dim,
+            num_relations=num_relations,
         )
 
-        # Second graph convolution:
+        # Second relational graph convolution:
         # Hidden representations -> two class logits.
-        self.conv2 = GCNConv(
+        self.conv2 = RGCNConv(
             in_channels=hidden_dim,
             out_channels=output_dim,
+            num_relations=num_relations,
         )
 
     def _validate_graph(self, graph: Data) -> None:
-        """
-        Validate the graph structure before model execution.
-        """
+        """Validate graph structure before model execution."""
 
         if not isinstance(graph, Data):
             raise TypeError(
@@ -109,13 +137,17 @@ class GCN(nn.Module):
         edge_type = graph.edge_type
         node_ids = graph.node_ids
 
-        # Validate node features.
+        # -------------------------------------------------
+        # Validate node features
+        # -------------------------------------------------
+
         if not isinstance(x, torch.Tensor):
             raise TypeError("graph.x must be a PyTorch tensor.")
 
         if x.ndim != 2:
             raise ValueError(
-                "graph.x must have shape [number_of_nodes, number_of_features]."
+                "graph.x must have shape "
+                "[number_of_nodes, number_of_features]."
             )
 
         if x.shape[0] == 0:
@@ -135,16 +167,24 @@ class GCN(nn.Module):
                 "Node features contain NaN or infinite values."
             )
 
-        # Validate graph connectivity.
+        # -------------------------------------------------
+        # Validate graph connectivity
+        # -------------------------------------------------
+
         if not isinstance(edge_index, torch.Tensor):
-            raise TypeError("graph.edge_index must be a PyTorch tensor.")
+            raise TypeError(
+                "graph.edge_index must be a PyTorch tensor."
+            )
 
         if edge_index.dtype != torch.long:
-            raise TypeError("graph.edge_index must have dtype torch.long.")
+            raise TypeError(
+                "graph.edge_index must have dtype torch.long."
+            )
 
         if edge_index.ndim != 2 or edge_index.shape[0] != 2:
             raise ValueError(
-                "graph.edge_index must have shape [2, number_of_edges]."
+                "graph.edge_index must have shape "
+                "[2, number_of_edges]."
             )
 
         num_nodes = x.shape[0]
@@ -152,35 +192,66 @@ class GCN(nn.Module):
 
         if num_edges > 0:
             if torch.any(edge_index < 0):
-                raise ValueError("edge_index contains a negative node index.")
+                raise ValueError(
+                    "edge_index contains a negative node index."
+                )
 
             if torch.any(edge_index >= num_nodes):
                 raise ValueError(
                     "edge_index contains an index outside the node range."
                 )
 
-        # Validate relationship types.
+        # -------------------------------------------------
+        # Validate relationship types
+        # -------------------------------------------------
+
         if not isinstance(edge_type, torch.Tensor):
-            raise TypeError("graph.edge_type must be a PyTorch tensor.")
+            raise TypeError(
+                "graph.edge_type must be a PyTorch tensor."
+            )
 
         if edge_type.dtype != torch.long:
-            raise TypeError("graph.edge_type must have dtype torch.long.")
+            raise TypeError(
+                "graph.edge_type must have dtype torch.long."
+            )
 
         if edge_type.ndim != 1 or edge_type.shape[0] != num_edges:
             raise ValueError(
                 "edge_type must contain exactly one value per edge."
             )
 
-        if torch.any(edge_type < 0):
-            raise ValueError("edge_type cannot contain negative values.")
+        if num_edges > 0:
+            if torch.any(edge_type < 0):
+                raise ValueError(
+                    "edge_type cannot contain negative values."
+                )
 
-        # Validate mapping back to original event IDs.
+            if torch.any(edge_type >= self.num_relations):
+                raise ValueError(
+                    f"edge_type values must be between 0 and "
+                    f"{self.num_relations - 1}."
+                )
+
+        # -------------------------------------------------
+        # Validate node ID mapping
+        # -------------------------------------------------
+
         if not isinstance(node_ids, (list, tuple)):
-            raise TypeError("graph.node_ids must be a list or tuple.")
+            raise TypeError(
+                "graph.node_ids must be a list or tuple."
+            )
 
         if len(node_ids) != num_nodes:
             raise ValueError(
                 "node_ids must contain exactly one ID per graph node."
+            )
+
+        if any(
+            not isinstance(node_id, str) or not node_id
+            for node_id in node_ids
+        ):
+            raise ValueError(
+                "Every node ID must be a non-empty string."
             )
 
         if len(set(node_ids)) != len(node_ids):
@@ -188,7 +259,7 @@ class GCN(nn.Module):
 
     def forward(self, graph: Data) -> torch.Tensor:
         """
-        Run the graph through both convolution layers.
+        Run the graph through both relational convolution layers.
 
         Returns:
             Tensor of shape [number_of_nodes, 2].
@@ -201,21 +272,28 @@ class GCN(nn.Module):
 
         x = graph.x
         edge_index = graph.edge_index
+        edge_type = graph.edge_type
 
-        # First graph convolution.
-        x = self.conv1(x, edge_index)
+        # First relational graph convolution.
+        # edge_type determines which relationship-specific
+        # transformation is applied to each message.
+        x = self.conv1(x, edge_index, edge_type)
 
-        # Introduce non-linearity.
+        # Non-linearity.
         x = F.relu(x)
 
-        # Dropout is active during training only.
+        # Dropout is active only during training.
         x = F.dropout(
             x,
             p=self.dropout,
             training=self.training,
         )
 
-        # Second graph convolution produces class logits.
-        logits = self.conv2(x, edge_index)
+        # Second relational graph convolution.
+        logits = self.conv2(
+            x,
+            edge_index,
+            edge_type,
+        )
 
         return logits
