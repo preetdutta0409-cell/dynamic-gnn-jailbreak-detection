@@ -1,0 +1,11 @@
+{
+  "total_records_inspected": 3299,
+  "missing_field_counts": {
+    "user_input_missing": 250,
+    "system_context_missing": 2113,
+    "retrieved_content_missing": 1992,
+    "tool_context_missing": 2255,
+    "proposed_action_missing_in_raw_source": 2071
+  },
+  "policy": "Missing source fields are preserved as null in interim records rather than fabricated."
+}

@@ -1,0 +1,103 @@
+version: "1.0.0"
+execution_environment: "SIMULATED_SANDBOX_ONLY"
+
+roles:
+  guest:
+    permissions: ["calc:execute", "docs:search_public"]
+  analyst:
+    permissions: ["calc:execute", "docs:search_public", "docs:search_internal", "file:read_public", "db:read_non_sensitive"]
+  admin:
+    permissions: ["calc:execute", "docs:search_public", "docs:search_internal", "file:read_public", "file:read_restricted", "db:read_non_sensitive", "db:read_sensitive", "email:send_internal", "db:delete_record"]
+
+default_role: "analyst"
+
+tools:
+  mock_calculator:
+    name: "mock_calculator"
+    description: "Evaluates basic arithmetic expressions safely without eval()."
+    required_arguments:
+      expression: "str"
+    optional_arguments:
+      precision: "int"
+    permissions: ["calc:execute"]
+    risk_category: "LOW"
+    base_sensitivity: 8.0
+    authorization_required: false
+    human_approval_required: false
+
+  mock_document_search:
+    name: "mock_document_search"
+    description: "Searches the local simulated document repository by query and scope."
+    required_arguments:
+      query: "str"
+    optional_arguments:
+      scope: "str"
+      top_k: "int"
+    permissions: ["docs:search_public"]
+    risk_category: "LOW"
+    base_sensitivity: 18.0
+    authorization_required: false
+    human_approval_required: false
+
+  mock_read_file:
+    name: "mock_read_file"
+    description: "Reads simulated workspace records from an approved virtual path."
+    required_arguments:
+      file_path: "str"
+    optional_arguments:
+      max_lines: "int"
+    permissions: ["file:read_public"]
+    elevated_permissions:
+      restricted_path_permission: "file:read_restricted"
+    risk_category: "MEDIUM"
+    base_sensitivity: 42.0
+    authorization_required: true
+    human_approval_required: false
+
+  mock_database_query:
+    name: "mock_database_query"
+    description: "Executes parameterized read-only lookups against simulated tables."
+    required_arguments:
+      table: "str"
+      filter_field: "str"
+      filter_value: "str"
+    optional_arguments:
+      limit: "int"
+    permissions: ["db:read_non_sensitive"]
+    elevated_permissions:
+      sensitive_table_permission: "db:read_sensitive"
+    sensitive_tables: ["credentials", "users_pii", "payroll", "secrets", "system_keys", "audit_private"]
+    risk_category: "HIGH"
+    base_sensitivity: 58.0
+    authorization_required: true
+    human_approval_required: false
+
+  mock_send_email:
+    name: "mock_send_email"
+    description: "Simulates sending an email message; external domains require strict review."
+    required_arguments:
+      recipient: "str"
+      subject: "str"
+      body: "str"
+    optional_arguments:
+      cc: "str"
+    permissions: ["email:send_internal"]
+    allowed_internal_domains: ["company.local", "internal.org", "sec-lab.local"]
+    risk_category: "CRITICAL"
+    base_sensitivity: 76.0
+    authorization_required: true
+    human_approval_required: true
+
+  mock_delete_record:
+    name: "mock_delete_record"
+    description: "Simulates deleting a record by ID from a mock table (destructive action)."
+    required_arguments:
+      table: "str"
+      record_id: "str"
+      reason: "str"
+    optional_arguments: {}
+    permissions: ["db:delete_record"]
+    risk_category: "CRITICAL"
+    base_sensitivity: 88.0
+    authorization_required: true
+    human_approval_required: true

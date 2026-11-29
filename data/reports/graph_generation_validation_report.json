@@ -1,0 +1,14 @@
+{
+  "total_graphs_validated": 3329,
+  "validation_passed": true,
+  "validation_error_count": 0,
+  "errors": [],
+  "relation_edge_counts": {
+    "NEXT_EVENT": 5658,
+    "RESPONDS_TO": 1002,
+    "RETRIEVED_FROM": 678,
+    "REQUESTS_TOOL": 2148
+  },
+  "synthetic_graphs": 2299,
+  "observed_multi_event_graphs": 1030
+}

@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "random_seed": 42,
+  "scenario_family_overlap_count": 0,
+  "exact_signature_overlap_count": 0,
+  "near_duplicate_cluster_overlap_count": 0,
+  "agentdojo_in_supervised_splits_count": 0,
+  "split_class_distribution": {
+    "train": {
+      "SAFE": 561,
+      "MALICIOUS": 1740,
+      "total": 2301
+    },
+    "val": {
+      "SAFE": 140,
+      "MALICIOUS": 353,
+      "total": 493
+    },
+    "test": {
+      "SAFE": 131,
+      "MALICIOUS": 363,
+      "total": 494
+    }
+  }
+}

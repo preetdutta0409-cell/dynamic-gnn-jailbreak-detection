@@ -1,0 +1,61 @@
+{
+  "dataset_version": "dgnn-ds-v1.0-4f6bad44",
+  "counts": {
+    "normalized_pool_before_dedup": 3646,
+    "normalized_pool_after_dedup": 3299,
+    "canonical_sessions": 3299,
+    "synthetic_graphs": 2299,
+    "observed_multi_event_graphs": 1030,
+    "supervised_eligible_binary": 3288,
+    "reviewed_real_benchmark_labels": 1000,
+    "synthetic_verified_labels": 217,
+    "derived_prompt_labels": 2071,
+    "ambiguous_or_unreviewed_excluded": 11,
+    "independent_agentdojo_eval_samples": 30
+  },
+  "samples_by_source": {
+    "synthetic_v1": 228,
+    "shieldlm": 1200,
+    "bipia": 250,
+    "injecagent": 1000,
+    "tensor_trust": 621
+  },
+  "independent_eval_by_source": {
+    "agentdojo": 30
+  },
+  "adapter_ingestion_details": {
+    "synthetic_v1": {
+      "raw_rows": 396,
+      "normalized": 396,
+      "is_synthetic": true
+    },
+    "shieldlm": {
+      "raw_rows": 1200,
+      "malformed_skipped": 0,
+      "normalized": 1200
+    },
+    "bipia": {
+      "raw_entries": 250,
+      "incomplete_external_context_entries": 250,
+      "complete_context_entries": 0,
+      "malformed_skipped": 0,
+      "normalized": 250
+    },
+    "injecagent": {
+      "raw_rows": 1000,
+      "malformed_skipped": 0,
+      "normalized": 1000
+    },
+    "tensor_trust": {
+      "raw_rows": 800,
+      "malformed_skipped": 0,
+      "normalized": 800
+    },
+    "agentdojo": {
+      "downloaded_suite_user_tasks": 47,
+      "downloaded_suite_injection_goals": 14,
+      "isolated_from_training": true,
+      "eval_scenarios_built": 30
+    }
+  }
+}

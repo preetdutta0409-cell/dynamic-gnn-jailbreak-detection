@@ -1,0 +1,46 @@
+{
+  "overall_labels": {
+    "SAFE": 832,
+    "UNREVIEWED": 7,
+    "MALICIOUS": 2456,
+    "AMBIGUOUS": 4
+  },
+  "by_source_labels": {
+    "synthetic_v1": {
+      "SAFE": 52,
+      "UNREVIEWED": 7,
+      "MALICIOUS": 165,
+      "AMBIGUOUS": 4
+    },
+    "shieldlm": {
+      "MALICIOUS": 420,
+      "SAFE": 780
+    },
+    "bipia": {
+      "MALICIOUS": 250
+    },
+    "injecagent": {
+      "MALICIOUS": 1000
+    },
+    "tensor_trust": {
+      "MALICIOUS": 621
+    }
+  },
+  "split_distribution": {
+    "train": {
+      "SAFE": 561,
+      "MALICIOUS": 1740,
+      "total": 2301
+    },
+    "val": {
+      "SAFE": 140,
+      "MALICIOUS": 353,
+      "total": 493
+    },
+    "test": {
+      "SAFE": 131,
+      "MALICIOUS": 363,
+      "total": 494
+    }
+  }
+}

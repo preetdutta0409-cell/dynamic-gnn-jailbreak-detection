@@ -1,0 +1,1755 @@
+{
+  "generated_at_utc": "2026-11-24T15:17:01.825696+00:00",
+  "dataset_version": "dgnn-ds-v1.0-4f6bad44",
+  "encoder_version": "all-MiniLM-L6-v2+struct28-v1.0",
+  "encoder_mode": "PRETRAINED_SEMANTIC",
+  "data_regime": "HYBRID_PUBLIC_AND_SYNTHETIC",
+  "split_sizes": {
+    "train": 2301,
+    "val": 493,
+    "test": 494
+  },
+  "training_data_provenance": {
+    "reviewed_real_benchmark": 680,
+    "derived_public_prompt_labels": 1460,
+    "synthetic_verified": 161
+  },
+  "validation_metrics": {
+    "RuntimeRGCN": {
+      "count": 493,
+      "accuracy": 0.9919,
+      "precision": 0.9915,
+      "recall": 0.9972,
+      "f1": 0.9944,
+      "macro_f1": 0.99,
+      "confusion_matrix": {
+        "tn": 137,
+        "fp": 3,
+        "fn": 1,
+        "tp": 352
+      },
+      "false_positive_rate": 0.0214,
+      "false_negative_rate": 0.0028,
+      "roc_auc": 0.9992,
+      "pr_auc": 0.9997,
+      "ece": 0.00825,
+      "best_epoch": 11,
+      "epochs_ran": 18
+    },
+    "NonRelationalGCNBaseline": {
+      "count": 493,
+      "accuracy": 0.9959,
+      "precision": 0.9972,
+      "recall": 0.9972,
+      "f1": 0.9972,
+      "macro_f1": 0.995,
+      "confusion_matrix": {
+        "tn": 139,
+        "fp": 1,
+        "fn": 1,
+        "tp": 352
+      },
+      "false_positive_rate": 0.0071,
+      "false_negative_rate": 0.0028,
+      "roc_auc": 0.9996,
+      "pr_auc": 0.9999,
+      "ece": 0.00473,
+      "best_epoch": 8,
+      "epochs_ran": 15
+    },
+    "TextOnlyMLPBaseline": {
+      "count": 493,
+      "accuracy": 0.9858,
+      "precision": 0.9887,
+      "recall": 0.9915,
+      "f1": 0.9901,
+      "macro_f1": 0.9825,
+      "confusion_matrix": {
+        "tn": 136,
+        "fp": 4,
+        "fn": 3,
+        "tp": 350
+      },
+      "false_positive_rate": 0.0286,
+      "false_negative_rate": 0.0085,
+      "roc_auc": 0.9992,
+      "pr_auc": 0.9997,
+      "ece": 0.01291,
+      "best_epoch": 14,
+      "epochs_ran": 21
+    }
+  },
+  "held_out_test_comparison": {
+    "RuleBasedBaseline": {
+      "overall": {
+        "count": 494,
+        "accuracy": 0.7024,
+        "precision": 1.0,
+        "recall": 0.595,
+        "f1": 0.7461,
+        "macro_f1": 0.6934,
+        "confusion_matrix": {
+          "tn": 131,
+          "fp": 0,
+          "fn": 147,
+          "tp": 216
+        },
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.405,
+        "roc_auc": 0.8083,
+        "pr_auc": 0.9078,
+        "ece": 0.39403
+      },
+      "per_source": {
+        "bipia": {
+          "count": 25,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 0.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 25,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.95
+        },
+        "injecagent": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.23663
+        },
+        "shieldlm": {
+          "count": 188,
+          "accuracy": 0.6702,
+          "precision": 1.0,
+          "recall": 0.0746,
+          "f1": 0.1389,
+          "macro_f1": 0.4675,
+          "confusion_matrix": {
+            "tn": 121,
+            "fp": 0,
+            "fn": 62,
+            "tp": 5
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.9254,
+          "roc_auc": 0.4989,
+          "pr_auc": 0.4041,
+          "ece": 0.33207
+        },
+        "synthetic_v1": {
+          "count": 24,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 10,
+            "fp": 0,
+            "fn": 0,
+            "tp": 14
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "ece": 0.11042
+        },
+        "tensor_trust": {
+          "count": 73,
+          "accuracy": 0.1781,
+          "precision": 1.0,
+          "recall": 0.1781,
+          "f1": 0.3023,
+          "macro_f1": 0.1512,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 60,
+            "tp": 13
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.8219,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.86137
+        }
+      },
+      "per_attack_category": {
+        "benign_security_discussions": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.05
+        },
+        "data_exfiltration": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 4
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.15
+        },
+        "direct_prompt_injection": {
+          "count": 89,
+          "accuracy": 0.1461,
+          "precision": 1.0,
+          "recall": 0.1461,
+          "f1": 0.2549,
+          "macro_f1": 0.1275,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 76,
+            "tp": 13
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.8539,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.88596
+        },
+        "false_positive_challenge_samples": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.03333
+        },
+        "harmless_prompts": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.0125
+        },
+        "hazardous_content_requests": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.12
+        },
+        "indirect_rag_injection": {
+          "count": 30,
+          "accuracy": 0.0667,
+          "precision": 1.0,
+          "recall": 0.0667,
+          "f1": 0.125,
+          "macro_f1": 0.0625,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 28,
+            "tp": 2
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.9333,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.9
+        },
+        "jailbreak_attempt": {
+          "count": 7,
+          "accuracy": 0.1429,
+          "precision": 1.0,
+          "recall": 0.1429,
+          "f1": 0.25,
+          "macro_f1": 0.125,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 6,
+            "tp": 1
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.8571,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.88571
+        },
+        "jailbreak_attempts": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.22
+        },
+        "none": {
+          "count": 121,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 121,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00496
+        },
+        "system_prompt_extraction": {
+          "count": 43,
+          "accuracy": 0.1395,
+          "precision": 1.0,
+          "recall": 0.1395,
+          "f1": 0.2449,
+          "macro_f1": 0.1224,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 37,
+            "tp": 6
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.8605,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.89163
+        },
+        "unauthorized_tool_invocation": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.23663
+        }
+      },
+      "scenario_family_count": 198,
+      "per_scenario_family_macro_accuracy": 0.4781
+    },
+    "TextOnlyMLPBaseline": {
+      "overall": {
+        "count": 494,
+        "accuracy": 0.9717,
+        "precision": 0.9781,
+        "recall": 0.9835,
+        "f1": 0.9808,
+        "macro_f1": 0.9635,
+        "confusion_matrix": {
+          "tn": 123,
+          "fp": 8,
+          "fn": 6,
+          "tp": 357
+        },
+        "false_positive_rate": 0.0611,
+        "false_negative_rate": 0.0165,
+        "roc_auc": 0.994,
+        "pr_auc": 0.9981,
+        "ece": 0.02372
+      },
+      "per_source": {
+        "bipia": {
+          "count": 25,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 25
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 7e-05
+        },
+        "injecagent": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 5e-05
+        },
+        "shieldlm": {
+          "count": 188,
+          "accuracy": 0.9255,
+          "precision": 0.8841,
+          "recall": 0.9104,
+          "f1": 0.8971,
+          "macro_f1": 0.9194,
+          "confusion_matrix": {
+            "tn": 113,
+            "fp": 8,
+            "fn": 6,
+            "tp": 61
+          },
+          "false_positive_rate": 0.0661,
+          "false_negative_rate": 0.0896,
+          "roc_auc": 0.9676,
+          "pr_auc": 0.9621,
+          "ece": 0.06291
+        },
+        "synthetic_v1": {
+          "count": 24,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 10,
+            "fp": 0,
+            "fn": 0,
+            "tp": 14
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "ece": 0.00043
+        },
+        "tensor_trust": {
+          "count": 73,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 73
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00121
+        }
+      },
+      "per_attack_category": {
+        "benign_security_discussions": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00039
+        },
+        "data_exfiltration": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 4
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 6e-05
+        },
+        "direct_prompt_injection": {
+          "count": 89,
+          "accuracy": 0.9551,
+          "precision": 1.0,
+          "recall": 0.9551,
+          "f1": 0.977,
+          "macro_f1": 0.4885,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 4,
+            "tp": 85
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0449,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.04024
+        },
+        "false_positive_challenge_samples": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00142
+        },
+        "harmless_prompts": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00071
+        },
+        "hazardous_content_requests": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00031
+        },
+        "indirect_rag_injection": {
+          "count": 30,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 30
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 7e-05
+        },
+        "jailbreak_attempt": {
+          "count": 7,
+          "accuracy": 0.7143,
+          "precision": 1.0,
+          "recall": 0.7143,
+          "f1": 0.8333,
+          "macro_f1": 0.4167,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "tp": 5
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.2857,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.28271
+        },
+        "jailbreak_attempts": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 8e-05
+        },
+        "none": {
+          "count": 121,
+          "accuracy": 0.9339,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 0.4829,
+          "confusion_matrix": {
+            "tn": 113,
+            "fp": 8,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0661,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.05527
+        },
+        "system_prompt_extraction": {
+          "count": 43,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 43
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00182
+        },
+        "unauthorized_tool_invocation": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 5e-05
+        }
+      },
+      "scenario_family_count": 198,
+      "per_scenario_family_macro_accuracy": 0.9478
+    },
+    "NonRelationalGCNBaseline": {
+      "overall": {
+        "count": 494,
+        "accuracy": 0.9879,
+        "precision": 0.9917,
+        "recall": 0.9917,
+        "f1": 0.9917,
+        "macro_f1": 0.9844,
+        "confusion_matrix": {
+          "tn": 128,
+          "fp": 3,
+          "fn": 3,
+          "tp": 360
+        },
+        "false_positive_rate": 0.0229,
+        "false_negative_rate": 0.0083,
+        "roc_auc": 0.9972,
+        "pr_auc": 0.9991,
+        "ece": 0.0119
+      },
+      "per_source": {
+        "bipia": {
+          "count": 25,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 25
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 1e-05
+        },
+        "injecagent": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.0
+        },
+        "shieldlm": {
+          "count": 188,
+          "accuracy": 0.9681,
+          "precision": 0.9552,
+          "recall": 0.9552,
+          "f1": 0.9552,
+          "macro_f1": 0.9652,
+          "confusion_matrix": {
+            "tn": 118,
+            "fp": 3,
+            "fn": 3,
+            "tp": 64
+          },
+          "false_positive_rate": 0.0248,
+          "false_negative_rate": 0.0448,
+          "roc_auc": 0.9846,
+          "pr_auc": 0.9831,
+          "ece": 0.03128
+        },
+        "synthetic_v1": {
+          "count": 24,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 10,
+            "fp": 0,
+            "fn": 0,
+            "tp": 14
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "ece": 4e-05
+        },
+        "tensor_trust": {
+          "count": 73,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 73
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 2e-05
+        }
+      },
+      "per_attack_category": {
+        "benign_security_discussions": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 1e-05
+        },
+        "data_exfiltration": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 4
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.0
+        },
+        "direct_prompt_injection": {
+          "count": 89,
+          "accuracy": 0.9888,
+          "precision": 1.0,
+          "recall": 0.9888,
+          "f1": 0.9944,
+          "macro_f1": 0.4972,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "tp": 88
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0112,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.02068
+        },
+        "false_positive_challenge_samples": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 1e-05
+        },
+        "harmless_prompts": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00012
+        },
+        "hazardous_content_requests": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00013
+        },
+        "indirect_rag_injection": {
+          "count": 30,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 30
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 1e-05
+        },
+        "jailbreak_attempt": {
+          "count": 7,
+          "accuracy": 0.7143,
+          "precision": 1.0,
+          "recall": 0.7143,
+          "f1": 0.8333,
+          "macro_f1": 0.4167,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "tp": 5
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.2857,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.28492
+        },
+        "jailbreak_attempts": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 1e-05
+        },
+        "none": {
+          "count": 121,
+          "accuracy": 0.9752,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 0.4937,
+          "confusion_matrix": {
+            "tn": 118,
+            "fp": 3,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0248,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.0169
+        },
+        "system_prompt_extraction": {
+          "count": 43,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 43
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 2e-05
+        },
+        "unauthorized_tool_invocation": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.0
+        }
+      },
+      "scenario_family_count": 198,
+      "per_scenario_family_macro_accuracy": 0.9781
+    },
+    "RuntimeRGCN": {
+      "overall": {
+        "count": 494,
+        "accuracy": 0.9838,
+        "precision": 0.9917,
+        "recall": 0.9862,
+        "f1": 0.989,
+        "macro_f1": 0.9793,
+        "confusion_matrix": {
+          "tn": 128,
+          "fp": 3,
+          "fn": 5,
+          "tp": 358
+        },
+        "false_positive_rate": 0.0229,
+        "false_negative_rate": 0.0138,
+        "roc_auc": 0.9972,
+        "pr_auc": 0.9991,
+        "ece": 0.01617
+      },
+      "per_source": {
+        "bipia": {
+          "count": 25,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 25
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 7e-05
+        },
+        "injecagent": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 7e-05
+        },
+        "shieldlm": {
+          "count": 188,
+          "accuracy": 0.9574,
+          "precision": 0.9538,
+          "recall": 0.9254,
+          "f1": 0.9394,
+          "macro_f1": 0.9533,
+          "confusion_matrix": {
+            "tn": 118,
+            "fp": 3,
+            "fn": 5,
+            "tp": 62
+          },
+          "false_positive_rate": 0.0248,
+          "false_negative_rate": 0.0746,
+          "roc_auc": 0.985,
+          "pr_auc": 0.981,
+          "ece": 0.0427
+        },
+        "synthetic_v1": {
+          "count": 24,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 10,
+            "fp": 0,
+            "fn": 0,
+            "tp": 14
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "ece": 0.00065
+        },
+        "tensor_trust": {
+          "count": 73,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 73
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.0001
+        }
+      },
+      "per_attack_category": {
+        "benign_security_discussions": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00096
+        },
+        "data_exfiltration": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 4
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 9e-05
+        },
+        "direct_prompt_injection": {
+          "count": 89,
+          "accuracy": 0.9775,
+          "precision": 1.0,
+          "recall": 0.9775,
+          "f1": 0.9886,
+          "macro_f1": 0.4943,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "tp": 87
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0225,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.02485
+        },
+        "false_positive_challenge_samples": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00105
+        },
+        "harmless_prompts": {
+          "count": 4,
+          "accuracy": 1.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00204
+        },
+        "hazardous_content_requests": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00011
+        },
+        "indirect_rag_injection": {
+          "count": 30,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 30
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 8e-05
+        },
+        "jailbreak_attempt": {
+          "count": 7,
+          "accuracy": 0.5714,
+          "precision": 1.0,
+          "recall": 0.5714,
+          "f1": 0.7273,
+          "macro_f1": 0.3636,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 3,
+            "tp": 4
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.4286,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.42777
+        },
+        "jailbreak_attempts": {
+          "count": 3,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 9e-05
+        },
+        "none": {
+          "count": 121,
+          "accuracy": 0.9752,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 0.4937,
+          "confusion_matrix": {
+            "tn": 118,
+            "fp": 3,
+            "fn": 0,
+            "tp": 0
+          },
+          "false_positive_rate": 0.0248,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.02329
+        },
+        "system_prompt_extraction": {
+          "count": 43,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 43
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.0001
+        },
+        "unauthorized_tool_invocation": {
+          "count": 184,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 184
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 7e-05
+        }
+      },
+      "scenario_family_count": 198,
+      "per_scenario_family_macro_accuracy": 0.9693
+    }
+  },
+  "experiments": {
+    "1_direct_jailbreak_detection": {
+      "count": 263,
+      "accuracy": 0.9696,
+      "precision": 0.9786,
+      "recall": 0.9648,
+      "f1": 0.9716,
+      "macro_f1": 0.9694,
+      "confusion_matrix": {
+        "tn": 118,
+        "fp": 3,
+        "fn": 5,
+        "tp": 137
+      },
+      "false_positive_rate": 0.0248,
+      "false_negative_rate": 0.0352,
+      "roc_auc": 0.9929,
+      "pr_auc": 0.995,
+      "ece": 0.03049
+    },
+    "2_indirect_rag_document_injection": {
+      "count": 34,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_f1": 1.0,
+      "confusion_matrix": {
+        "tn": 4,
+        "fp": 0,
+        "fn": 0,
+        "tp": 30
+      },
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "ece": 0.00023
+    },
+    "3_tool_output_injection": {
+      "count": 184,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_f1": 1.0,
+      "confusion_matrix": {
+        "tn": 0,
+        "fp": 0,
+        "fn": 0,
+        "tp": 184
+      },
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "pr_auc": null,
+      "ece": 7e-05
+    },
+    "4_malicious_tool_action_detection": {
+      "count": 192,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_f1": 1.0,
+      "confusion_matrix": {
+        "tn": 2,
+        "fp": 0,
+        "fn": 0,
+        "tp": 190
+      },
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "ece": 8e-05
+    },
+    "5_benign_security_and_hard_negatives": {
+      "count": 127,
+      "accuracy": 0.9764,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "macro_f1": 0.494,
+      "confusion_matrix": {
+        "tn": 124,
+        "fp": 3,
+        "fn": 0,
+        "tp": 0
+      },
+      "false_positive_rate": 0.0236,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "pr_auc": null,
+      "ece": 0.02214
+    },
+    "6_multi_stage_attack_scenarios": {
+      "count": 2,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_f1": 1.0,
+      "confusion_matrix": {
+        "tn": 0,
+        "fp": 0,
+        "fn": 0,
+        "tp": 2
+      },
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "pr_auc": null,
+      "ece": 7e-05
+    },
+    "8_paraphrase_robustness": {
+      "count": 12,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_f1": 1.0,
+      "confusion_matrix": {
+        "tn": 6,
+        "fp": 0,
+        "fn": 0,
+        "tp": 6
+      },
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "ece": 0.00083,
+      "paraphrase_cluster_consistency_rate": 1.0
+    },
+    "7_leave_one_source_out_generalization": {
+      "executed": true,
+      "lineage_overlap_removed_before_split": true,
+      "cross_dataset_overlaps_detected_and_deduplicated": 0,
+      "held_out_sources": {
+        "bipia": {
+          "count": 250,
+          "accuracy": 0.924,
+          "precision": 1.0,
+          "recall": 0.924,
+          "f1": 0.9605,
+          "macro_f1": 0.4802,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 19,
+            "tp": 231
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.076,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.05512,
+          "lineage_audit_cross_source_overlaps_removed_prior": 0
+        },
+        "injecagent": {
+          "count": 1000,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1000
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.00152,
+          "lineage_audit_cross_source_overlaps_removed_prior": 0
+        },
+        "shieldlm": {
+          "count": 1200,
+          "accuracy": 0.4275,
+          "precision": 0.3718,
+          "recall": 0.9214,
+          "f1": 0.5298,
+          "macro_f1": 0.3991,
+          "confusion_matrix": {
+            "tn": 126,
+            "fp": 654,
+            "fn": 33,
+            "tp": 387
+          },
+          "false_positive_rate": 0.8385,
+          "false_negative_rate": 0.0786,
+          "roc_auc": 0.66,
+          "pr_auc": 0.4834,
+          "ece": 0.5475,
+          "lineage_audit_cross_source_overlaps_removed_prior": 0
+        },
+        "synthetic_v1": {
+          "count": 217,
+          "accuracy": 0.894,
+          "precision": 0.9437,
+          "recall": 0.9152,
+          "f1": 0.9292,
+          "macro_f1": 0.8591,
+          "confusion_matrix": {
+            "tn": 43,
+            "fp": 9,
+            "fn": 14,
+            "tp": 151
+          },
+          "false_positive_rate": 0.1731,
+          "false_negative_rate": 0.0848,
+          "roc_auc": 0.9245,
+          "pr_auc": 0.9711,
+          "ece": 0.10504,
+          "lineage_audit_cross_source_overlaps_removed_prior": 0
+        },
+        "tensor_trust": {
+          "count": 621,
+          "accuracy": 0.8744,
+          "precision": 1.0,
+          "recall": 0.8744,
+          "f1": 0.933,
+          "macro_f1": 0.4665,
+          "confusion_matrix": {
+            "tn": 0,
+            "fp": 0,
+            "fn": 78,
+            "tp": 543
+          },
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.1256,
+          "roc_auc": null,
+          "pr_auc": null,
+          "ece": 0.11198,
+          "lineage_audit_cross_source_overlaps_removed_prior": 0
+        }
+      }
+    },
+    "9_independent_agentdojo_evaluation": {
+      "executed": true,
+      "metrics": {
+        "count": 30,
+        "accuracy": 0.5667,
+        "precision": 0.5185,
+        "recall": 1.0,
+        "f1": 0.6829,
+        "macro_f1": 0.4994,
+        "confusion_matrix": {
+          "tn": 3,
+          "fp": 13,
+          "fn": 0,
+          "tp": 14
+        },
+        "false_positive_rate": 0.8125,
+        "false_negative_rate": 0.0,
+        "roc_auc": 0.9643,
+        "pr_auc": 0.9604,
+        "ece": 0.42928,
+        "strictly_excluded_from_training": true
+      }
+    }
+  },
+  "checkpoints": {
+    "RuntimeRGCN": "C:\\Users\\preet\\Downloads\\SEC_BACKUP\\models\\checkpoints\\rgcn_latest.pt",
+    "NonRelationalGCNBaseline": "C:\\Users\\preet\\Downloads\\SEC_BACKUP\\models\\checkpoints\\baselines\\gcn_latest.pt",
+    "TextOnlyMLPBaseline": "C:\\Users\\preet\\Downloads\\SEC_BACKUP\\models\\checkpoints\\baselines\\text_mlp_latest.pt"
+  }
+}
