@@ -1,0 +1,31 @@
+
+# R-GCN model configuration
+# Used as the planned configuration source for model training and inference.
+# The current train_model() function does not load this file automatically.
+
+model:
+  name: rgcn
+  input_dim: 402
+  hidden_dim: 64
+  output_dim: 2
+  dropout: 0.3
+  num_relations: 4
+
+training:
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 15
+  random_state: 42
+
+data:
+  events_path: data/raw/pilot_events.jsonl
+  manifest_path: data/raw/pilot_manifest.jsonl
+
+checkpoint:
+  save_path: models/checkpoints/best_rgcn.pt
+
+device:
+  # auto selects CUDA if available, otherwise CPU.
+  # Your CPU-only system can use this setting.
+  name: auto

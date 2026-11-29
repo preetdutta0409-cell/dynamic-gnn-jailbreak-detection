@@ -1,3 +1,4 @@
+
 """
 train.py
 
@@ -25,6 +26,7 @@ Important:
 from __future__ import annotations
 
 import random
+import yaml
 
 from collections import defaultdict
 from copy import deepcopy
@@ -56,6 +58,7 @@ from src.models.gcn_model import GCN
 DEFAULT_EVENTS_PATH = "data/raw/pilot_events.jsonl"
 DEFAULT_MANIFEST_PATH = "data/raw/pilot_manifest.jsonl"
 DEFAULT_CHECKPOINT_PATH = "models/checkpoints/best_rgcn.pt"
+DEFAULT_MODEL_CONFIG_PATH = "configs/model_config.yaml"
 
 LABEL_MAPPING = {
     "SAFE": 0,
@@ -376,6 +379,7 @@ def train_model(
     patience: int = 15,
     random_state: int = 42,
     device: str | None = None,
+    expected_input_dim: int | None = None,
 ) -> dict[str, Any]:
     """
     Load data, prepare session graphs, and train the R-GCN.
@@ -426,6 +430,16 @@ def train_model(
 
     if not 0.0 <= dropout < 1.0:
         raise ValueError("dropout must be in the range [0, 1).")
+
+    if expected_input_dim is not None:
+        if (
+            not isinstance(expected_input_dim, int)
+            or isinstance(expected_input_dim, bool)
+            or expected_input_dim <= 0
+        ):
+            raise ValueError(
+                "expected_input_dim must be a positive integer."
+            )
 
     set_seed(random_state)
 
@@ -493,6 +507,14 @@ def train_model(
     input_dim = (
         feature_adapter.feature_encoder.get_output_dimension()
     )
+
+    if expected_input_dim is not None:
+        if input_dim != expected_input_dim:
+            raise ValueError(
+                "Configured input_dim does not match the "
+                f"feature encoder output. Configured: "
+                f"{expected_input_dim}, actual: {input_dim}."
+            )
 
     print(f"\nInput feature dimension: {input_dim}")
 
@@ -660,7 +682,235 @@ def train_model(
     }
 
 
+# ---------------------------------------------------------
+# Model configuration
+# ---------------------------------------------------------
+
+def load_model_config(
+    config_path: str | Path = DEFAULT_MODEL_CONFIG_PATH,
+) -> dict[str, Any]:
+    """
+    Load and validate the model configuration YAML file.
+
+    This function validates the configuration structure and
+    the settings used by train_model_from_config().
+    """
+
+    config_file = Path(config_path)
+
+    if not config_file.is_file():
+        raise FileNotFoundError(
+            f"Model configuration file not found: {config_file}"
+        )
+
+    with config_file.open("r", encoding="utf-8") as file:
+        config = yaml.safe_load(file)
+
+    if not isinstance(config, dict):
+        raise ValueError(
+            "Model configuration must contain a YAML mapping."
+        )
+
+    required_sections = (
+        "model",
+        "training",
+        "data",
+        "checkpoint",
+        "device",
+    )
+
+    for section in required_sections:
+        if not isinstance(config.get(section), dict):
+            raise ValueError(
+                f"Missing or invalid configuration section: {section}"
+            )
+
+    model_config = config["model"]
+    training_config = config["training"]
+    data_config = config["data"]
+    checkpoint_config = config["checkpoint"]
+    device_config = config["device"]
+
+    # -----------------------------------------------------
+    # Validate model architecture
+    # -----------------------------------------------------
+
+    if model_config.get("name") != "rgcn":
+        raise ValueError(
+            "model.name must be 'rgcn'."
+        )
+
+    input_dim = model_config.get("input_dim")
+    hidden_dim = model_config.get("hidden_dim")
+    output_dim = model_config.get("output_dim")
+    dropout = model_config.get("dropout")
+    num_relations = model_config.get("num_relations")
+
+    if (
+        not isinstance(input_dim, int)
+        or isinstance(input_dim, bool)
+        or input_dim <= 0
+    ):
+        raise ValueError(
+            "model.input_dim must be a positive integer."
+        )
+
+    if (
+        not isinstance(hidden_dim, int)
+        or isinstance(hidden_dim, bool)
+        or hidden_dim <= 0
+    ):
+        raise ValueError(
+            "model.hidden_dim must be a positive integer."
+        )
+
+    if output_dim != GCN.NUM_CLASSES:
+        raise ValueError(
+            "model.output_dim must match the number of classes."
+        )
+
+    if num_relations != GCN.NUM_RELATIONS:
+        raise ValueError(
+            "model.num_relations does not match the graph relation mapping."
+        )
+
+    if (
+        not isinstance(dropout, (int, float))
+        or isinstance(dropout, bool)
+        or not 0.0 <= dropout < 1.0
+    ):
+        raise ValueError(
+            "model.dropout must be in the range [0, 1)."
+        )
+
+    # -----------------------------------------------------
+    # Validate training settings
+    # -----------------------------------------------------
+
+    for key in ("epochs", "patience", "random_state"):
+        value = training_config.get(key)
+
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise ValueError(
+                f"training.{key} must be an integer."
+            )
+
+    if training_config["epochs"] <= 0:
+        raise ValueError(
+            "training.epochs must be positive."
+        )
+
+    if training_config["patience"] <= 0:
+        raise ValueError(
+            "training.patience must be positive."
+        )
+
+    for key in ("learning_rate", "weight_decay"):
+        value = training_config.get(key)
+
+        if (
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+        ):
+            raise ValueError(
+                f"training.{key} must be numeric."
+            )
+
+    if training_config["learning_rate"] <= 0:
+        raise ValueError(
+            "training.learning_rate must be positive."
+        )
+
+    if training_config["weight_decay"] < 0:
+        raise ValueError(
+            "training.weight_decay cannot be negative."
+        )
+
+    # -----------------------------------------------------
+    # Validate data paths
+    # -----------------------------------------------------
+
+    for key in ("events_path", "manifest_path"):
+        value = data_config.get(key)
+
+        if not isinstance(value, str) or not value:
+            raise ValueError(
+                f"data.{key} must be a non-empty path."
+            )
+
+    # -----------------------------------------------------
+    # Validate checkpoint path
+    # -----------------------------------------------------
+
+    checkpoint_path = checkpoint_config.get("save_path")
+
+    if not isinstance(checkpoint_path, str) or not checkpoint_path:
+        raise ValueError(
+            "checkpoint.save_path must be a non-empty path."
+        )
+
+    # -----------------------------------------------------
+    # Validate device
+    # -----------------------------------------------------
+
+    device_name = device_config.get("name", "auto")
+
+    if device_name not in ("auto", "cpu", "cuda"):
+        raise ValueError(
+            "device.name must be 'auto', 'cpu', or 'cuda'."
+        )
+
+    return config
+
+
+def train_model_from_config(
+    config_path: str | Path = DEFAULT_MODEL_CONFIG_PATH,
+) -> dict[str, Any]:
+    """
+    Load model_config.yaml and run training using its settings.
+
+    The configured input dimension is checked against the
+    actual feature encoder output before training proceeds.
+    """
+
+    config = load_model_config(config_path)
+
+    model_config = config["model"]
+    training_config = config["training"]
+    data_config = config["data"]
+    checkpoint_config = config["checkpoint"]
+    device_config = config["device"]
+
+    device_name = device_config.get("name", "auto")
+
+    if device_name == "auto":
+        selected_device = None
+    else:
+        selected_device = device_name
+
+    return train_model(
+        events_path=data_config["events_path"],
+        manifest_path=data_config["manifest_path"],
+        checkpoint_path=checkpoint_config["save_path"],
+        epochs=training_config["epochs"],
+        learning_rate=training_config["learning_rate"],
+        weight_decay=training_config["weight_decay"],
+        hidden_dim=model_config["hidden_dim"],
+        dropout=model_config["dropout"],
+        patience=training_config["patience"],
+        random_state=training_config["random_state"],
+        device=selected_device,
+        expected_input_dim=model_config["input_dim"],
+    )
+
+
+# ---------------------------------------------------------
+# Public exports
+# ---------------------------------------------------------
+
 __all__ = [
     "set_seed",
+    "load_model_config",
     "train_model",
+    "train_model_from_config",
 ]

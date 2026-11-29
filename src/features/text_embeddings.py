@@ -1,3 +1,4 @@
+
 """
 text_embeddings.py
 
@@ -12,7 +13,7 @@ Used by:
 - inference pipeline
 """
 
-from typing import List, Sequence, Union
+from typing import Sequence, Union
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
@@ -53,7 +54,10 @@ class TextEmbeddingGenerator:
                 "Could not determine embedding dimension."
             )
 
-    def encode(self, texts: Union[str, Sequence[str]]) -> np.ndarray:
+    def encode(
+        self,
+        texts: Union[str, Sequence[str]]
+    ) -> np.ndarray:
         """
         Convert one or more texts into embeddings.
 
@@ -76,20 +80,22 @@ class TextEmbeddingGenerator:
                 dtype=np.float32
             )
 
-        cleaned_texts = []
+        preserved_texts = []
 
         for text in texts:
             if text is None:
-                cleaned_texts.append("")
+                preserved_texts.append("")
             elif not isinstance(text, str):
                 raise TypeError(
                     "Every text item must be a string or None."
                 )
             else:
-                cleaned_texts.append(text.strip())
+                # Preserve the original text exactly.
+                # Do not strip whitespace or normalize content.
+                preserved_texts.append(text)
 
         embeddings = self.model.encode(
-            cleaned_texts,
+            preserved_texts,
             batch_size=self.batch_size,
             convert_to_numpy=True,
             normalize_embeddings=self.normalize_embeddings,
@@ -102,7 +108,7 @@ class TextEmbeddingGenerator:
         )
 
         expected_shape = (
-            len(cleaned_texts),
+            len(preserved_texts),
             self.embedding_dimension
         )
 

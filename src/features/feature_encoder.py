@@ -1,3 +1,4 @@
+
 """
 feature_encoder.py
 
@@ -84,8 +85,8 @@ class FeatureEncoder:
         Extract text from graph-node dictionaries.
 
         Nodes without text receive an empty string.
-        This allows non-textual event nodes to be represented
-        using their structured features.
+
+        Original text is preserved exactly.
         """
 
         texts = []
@@ -108,7 +109,8 @@ class FeatureEncoder:
                     "must be a string or None."
                 )
 
-            texts.append(text.strip())
+            # Preserve the exact original text.
+            texts.append(text)
 
         return texts
 

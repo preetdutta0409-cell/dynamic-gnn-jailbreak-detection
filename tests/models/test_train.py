@@ -816,3 +816,189 @@ def test_train_model_rejects_unavailable_cuda(
             device="cuda",
         )
 
+
+# ---------------------------------------------------------
+# Model configuration tests
+# ---------------------------------------------------------
+
+import copy
+import yaml
+
+
+def _write_model_config(tmp_path, config):
+    """Write a model configuration to a temporary YAML file."""
+
+    config_path = tmp_path / "model_config.yaml"
+
+    config_path.write_text(
+        yaml.safe_dump(config, sort_keys=False),
+        encoding="utf-8",
+    )
+
+    return config_path
+
+
+def test_load_model_config_loads_default_config():
+    config = train.load_model_config()
+
+    assert set(config.keys()) == {
+        "model",
+        "training",
+        "data",
+        "checkpoint",
+        "device",
+    }
+
+    assert config["model"]["name"] == "rgcn"
+    assert config["model"]["input_dim"] == 402
+    assert config["model"]["hidden_dim"] == 64
+    assert config["model"]["output_dim"] == 2
+    assert config["model"]["num_relations"] == 4
+
+    assert config["training"]["epochs"] == 100
+    assert config["training"]["patience"] == 15
+
+    assert config["device"]["name"] == "auto"
+
+
+def test_load_model_config_rejects_missing_file(tmp_path):
+    missing_path = tmp_path / "missing_config.yaml"
+
+    with pytest.raises(FileNotFoundError):
+        train.load_model_config(missing_path)
+
+
+def test_load_model_config_rejects_missing_section(tmp_path):
+    config = train.load_model_config()
+    config.pop("training")
+
+    config_path = _write_model_config(
+        tmp_path,
+        config,
+    )
+
+    with pytest.raises(ValueError):
+        train.load_model_config(config_path)
+
+
+@pytest.mark.parametrize(
+    "section,key,value",
+    [
+        ("model", "name", "invalid_model"),
+        ("model", "input_dim", 0),
+        ("model", "hidden_dim", 0),
+        ("model", "output_dim", 3),
+        ("model", "num_relations", 5),
+        ("model", "dropout", 1.0),
+        ("model", "dropout", -0.1),
+        ("training", "epochs", 0),
+        ("training", "patience", 0),
+        ("training", "learning_rate", 0),
+        ("training", "weight_decay", -0.1),
+        ("device", "name", "invalid_device"),
+    ],
+)
+def test_load_model_config_rejects_invalid_values(
+    tmp_path,
+    section,
+    key,
+    value,
+):
+    config = copy.deepcopy(
+        train.load_model_config()
+    )
+
+    config[section][key] = value
+
+    config_path = _write_model_config(
+        tmp_path,
+        config,
+    )
+
+    with pytest.raises(ValueError):
+        train.load_model_config(config_path)
+
+
+def test_train_model_from_config_forwards_configuration(
+    monkeypatch,
+):
+    config = train.load_model_config()
+
+    captured = {}
+
+    def fake_train_model(**kwargs):
+        captured.update(kwargs)
+        return {"status": "mocked"}
+
+    monkeypatch.setattr(
+        train,
+        "train_model",
+        fake_train_model,
+    )
+
+    result = train.train_model_from_config()
+
+    assert result == {"status": "mocked"}
+
+    assert captured == {
+        "events_path": config["data"]["events_path"],
+        "manifest_path": config["data"]["manifest_path"],
+        "checkpoint_path": config["checkpoint"]["save_path"],
+        "epochs": config["training"]["epochs"],
+        "learning_rate": config["training"]["learning_rate"],
+        "weight_decay": config["training"]["weight_decay"],
+        "hidden_dim": config["model"]["hidden_dim"],
+        "dropout": config["model"]["dropout"],
+        "patience": config["training"]["patience"],
+        "random_state": config["training"]["random_state"],
+        "device": None,
+        "expected_input_dim": config["model"]["input_dim"],
+    }
+
+
+def test_train_model_from_config_maps_cpu_device(
+    monkeypatch,
+):
+    config = copy.deepcopy(
+        train.load_model_config()
+    )
+
+    config["device"]["name"] = "cpu"
+
+    monkeypatch.setattr(
+        train,
+        "load_model_config",
+        lambda config_path=train.DEFAULT_MODEL_CONFIG_PATH: config,
+    )
+
+    captured = {}
+
+    def fake_train_model(**kwargs):
+        captured.update(kwargs)
+        return {"status": "mocked"}
+
+    monkeypatch.setattr(
+        train,
+        "train_model",
+        fake_train_model,
+    )
+
+    train.train_model_from_config()
+
+    assert captured["device"] == "cpu"
+
+
+def test_train_model_rejects_configured_input_dimension_mismatch(
+    tmp_path,
+    mocked_training_pipeline,
+):
+    with pytest.raises(
+        ValueError,
+        match="input_dim",
+    ):
+        train.train_model(
+            checkpoint_path=tmp_path / "invalid_dimension.pt",
+            expected_input_dim=3,
+            device="cpu",
+        )
+
