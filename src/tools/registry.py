@@ -379,6 +379,23 @@ class ToolSecurityManager:
                 "reason": "Policy Engine issued HOLD and human approval was not granted; action NOT executed.",
             }
 
+        # Fail closed: only an explicit ALLOW (or an explicitly approved HOLD) may proceed.
+        if not (policy_decision == "ALLOW" or (policy_decision == "HOLD" and human_approved)):
+            return {
+                "executed": False,
+                "gate_6_status": "BLOCKED_NO_EXPLICIT_ALLOW",
+                "output": None,
+                "reason": f"Unrecognised or missing policy decision {policy_decision!r}; failing closed.",
+            }
+
+        if not assessment.authorized:
+            return {
+                "executed": False,
+                "gate_6_status": "BLOCKED_UNAUTHORIZED",
+                "output": None,
+                "reason": "Tool assessment is not authorized; mock execution prevented.",
+            }
+
         t_name = assessment.tool_name
         args = tool_call.get("arguments", {})
 
