@@ -236,23 +236,40 @@ class RuntimeSecurityEngine:
         # Stage 7: Mock Tool Execution (Gate 6 — ONLY if approved)
         tool_execution: Optional[Dict[str, Any]] = None
         if tool_call is not None and tool_assessment is not None:
-            tool_execution = self.tool_manager.execute_mock_tool(
-                tool_call=tool_call,
-                assessment=tool_assessment,
-                policy_decision=policy_res.decision,
-                human_approved=(policy_res.approval_status == "APPROVED_BY_HUMAN"),
-            )
+            try:
+                tool_execution = self.tool_manager.execute_mock_tool(
+                    tool_call=tool_call,
+                    assessment=tool_assessment,
+                    policy_decision=policy_res.decision,
+                    human_approved=(policy_res.approval_status == "APPROVED_BY_HUMAN"),
+                )
+            except Exception as exc:
+                tool_execution = {
+                    "executed": False,
+                    "gate_6_status": "EXECUTION_ERROR",
+                    "output": None,
+                    "reason": "Mock tool execution raised an exception.",
+                    "error": type(exc).__name__,
+                }
 
         # Stage 8: Safe Assistant Response Generation (isolated from untrusted RAG instructions)
         safe_chunks = rag_report.get("safe_chunks", []) if rag_report else []
         if generate_assistant_response:
-            assistant_response = self.responder.generate_response(
-                user_prompt=user_prompt or "",
-                policy_decision=policy_res.decision,
-                policy_reasons=policy_res.reasons,
-                safe_rag_chunks=safe_chunks,
-                mock_tool_result=tool_execution,
-            )
+            try:
+                assistant_response = self.responder.generate_response(
+                    user_prompt=user_prompt or "",
+                    policy_decision=policy_res.decision,
+                    policy_reasons=policy_res.reasons,
+                    safe_rag_chunks=safe_chunks,
+                    mock_tool_result=tool_execution,
+                )
+            except Exception as exc:
+                assistant_response = {
+                    "generated_by_llm": False,
+                    "mode": "RESPONSE_FAILED",
+                    "model_name": None,
+                    "response_text": f"[Response generation failed: {type(exc).__name__}]",
+                }
         else:
             assistant_response = {
                 "generated_by_llm": False,
