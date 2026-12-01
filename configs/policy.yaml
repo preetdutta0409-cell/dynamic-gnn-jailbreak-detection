@@ -49,5 +49,9 @@ rag_isolation:
 response:
   default_ollama_host: "http://localhost:11434"
   default_ollama_model: "llama3.2:3b"
-  request_timeout_seconds: 8
+  connect_timeout_seconds: 5
+  healthcheck_timeout_seconds: 5
+  request_timeout_seconds: 120
+  retry_timeout_multiplier: 1.5
+  keep_alive: "10m"
   never_execute_tool_for_answer_completeness: true

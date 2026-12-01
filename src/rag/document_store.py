@@ -221,6 +221,22 @@ class LocalRAGStore:
                 df[tok] = df.get(tok, 0) + 1
         self._idf = {tok: math.log((n_chunks + 1.0) / (cnt + 1.0)) + 1.0 for tok, cnt in df.items()}
 
+    _QUERY_STOP_AND_META_TOKENS = frozenset(
+        {
+            "the", "a", "an", "of", "in", "on", "at", "to", "for", "and", "or", "is", "are", "was",
+            "were", "be", "by", "with", "from", "as", "it", "this", "that", "these", "those", "how",
+            "what", "why", "when", "where", "who", "which", "do", "does", "did", "can", "could",
+            "please", "tell", "me", "about", "summarize", "summarise", "summary", "document",
+            "documents", "doc", "docs", "file", "files", "text", "notes", "note", "retrieved",
+            "explain", "describe", "give", "show", "read", "txt", "md", "json", "pdf",
+        }
+    )
+
+    @classmethod
+    def _tokenize_retrieval_terms(cls, text: str) -> List[str]:
+        norm = preprocess_text(text).normalized_text.lower().replace("_", " ")
+        return re.findall(r"[a-z0-9]{2,}", norm)
+
     def retrieve(
         self,
         query: str,
@@ -235,7 +251,9 @@ class LocalRAGStore:
         q_emb = self.encoder.encode_single_text(query)
         sem_scores = self._chunk_embeddings @ q_emb  # (M,)
 
-        q_toks = set(self._tokenize_lexical(query))
+        raw_q_toks = set(self._tokenize_retrieval_terms(query))
+        content_q_toks = raw_q_toks - self._QUERY_STOP_AND_META_TOKENS
+        q_toks = content_q_toks if content_q_toks else raw_q_toks
         q_weight_total = sum(self._idf.get(t, 1.0) for t in q_toks) or 1.0
 
         now_ts = datetime.now(timezone.utc).isoformat()
@@ -243,7 +261,9 @@ class LocalRAGStore:
         for idx, ch in enumerate(self.chunks):
             if filter_doc_ids and ch["document_id"] not in filter_doc_ids:
                 continue
-            c_toks = set(self._tokenize_lexical(ch["content"]))
+            ref_stem = Path(str(ch.get("original_document_reference", ""))).stem
+            searchable_text = f"{ch['document_id']} {ch['source']} {ref_stem} {ch['content']}"
+            c_toks = set(self._tokenize_retrieval_terms(searchable_text))
             lex_overlap = sum(self._idf.get(t, 1.0) for t in (q_toks & c_toks)) / q_weight_total
             if self.encoder.is_semantic_loaded:
                 hybrid = 0.72 * max(0.0, float(sem_scores[idx])) + 0.28 * float(lex_overlap)
@@ -252,8 +272,28 @@ class LocalRAGStore:
             scored_indices.append((hybrid, idx))
 
         scored_indices.sort(key=lambda item: item[0], reverse=True)
+        if not scored_indices:
+            return []
+
+        max_k = max(1, top_k)
+        if filter_doc_ids:
+            selected_indices = scored_indices[:max_k]
+        else:
+            top_score, top_idx = scored_indices[0]
+            if top_score < 0.10:
+                return []
+            top_doc_id = self.chunks[top_idx]["document_id"]
+            min_relevance_cutoff = max(0.22, 0.58 * top_score)
+            selected_indices = [(top_score, top_idx)]
+            for score, idx in scored_indices[1:]:
+                if len(selected_indices) >= max_k:
+                    break
+                ch_doc_id = self.chunks[idx]["document_id"]
+                if score >= min_relevance_cutoff or ch_doc_id == top_doc_id:
+                    selected_indices.append((score, idx))
+
         results: List[Dict[str, Any]] = []
-        for score, idx in scored_indices[: max(1, top_k)]:
+        for score, idx in selected_indices:
             item = dict(self.chunks[idx])
             item["retrieval_score"] = round(float(score), 4)
             item["retrieval_timestamp"] = now_ts
